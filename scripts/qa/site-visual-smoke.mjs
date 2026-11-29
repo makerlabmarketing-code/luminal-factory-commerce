@@ -68,20 +68,32 @@ try {
       reducedMotion: size.name === "tablet-portrait" ? "reduce" : "no-preference",
     });
 
-    // Homepage: first fold and the light crossing the actual sticky Making header.
+    // Homepage: gallery interaction and the current process rail.
     {
       const { page, info, errors } = await visit(context, "", size);
       await capture(page, `home-hero-${size.name}`);
       const gallery = await verifyHomeGallery(page);
-      const making = page.locator("[data-made-at-luminal-header]");
-      await making.scrollIntoViewIfNeeded({ timeout: 20_000 });
-      await page.waitForTimeout(400);
-      const bg = await making.evaluate((node) => getComputedStyle(node).backgroundColor);
-      assert.match(bg, /^rgba?\(/);
-      assert.ok(!["rgb(10, 10, 10)", "rgb(0, 0, 0)"].includes(bg),
-        `Making header still has an opaque background: ${bg}`);
+      const making = page.locator('section[aria-labelledby="making-title"]');
+      const rail = making.getByRole("group");
+      const nextPanel = making.locator("[data-process-next]");
+      await rail.scrollIntoViewIfNeeded({ timeout: 20_000 });
+      assert.equal(await rail.getByRole("listitem").count(), 4, "Expected four process steps");
+      const pinned = await page.evaluate(() =>
+        matchMedia("(min-width: 900px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches);
+      if (pinned) {
+        await page.locator("section[data-process-pinned]").waitFor({ state: "attached" });
+        const bottom = await rail.evaluate((element) => {
+          const section = element.closest("section");
+          return section.getBoundingClientRect().top + scrollY + element.scrollWidth + 1;
+        });
+        await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), bottom);
+        await page.waitForFunction(() => document.querySelector("[data-process-next]")?.inert === false);
+      } else {
+        assert.equal(await rail.getAttribute("tabindex"), "0", "Manual process rail must be keyboard reachable");
+        assert.equal(await nextPanel.evaluate((element) => element.inert), false);
+      }
       await capture(page, `home-making-${size.name}`);
-      report.push({ route: "/", viewport: size.name, headerBackground: bg, gallery, ...info, pageErrors: errors });
+      report.push({ route: "/", viewport: size.name, processPinned: pinned, gallery, ...info, pageErrors: errors });
       await page.close();
     }
 
