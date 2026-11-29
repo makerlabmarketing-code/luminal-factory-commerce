@@ -87,5 +87,6 @@ export const getPublishedTestRaffleBySlug = cache(async (slug: string): Promise<
     publishedAt: parsed.data.published_at,
     productId: parsed.data.product_id,
     presentationTimeZone: "Asia/Ho_Chi_Minh",
+    evaluatedAt: Date.now(),
   };
 });

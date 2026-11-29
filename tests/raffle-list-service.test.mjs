@@ -4,12 +4,19 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import ts from 'typescript';
 const require = createRequire(import.meta.url);
-const mod = { exports: {} };
-const code = ts.transpileModule(readFileSync('src/features/raffle/raffle-list-service.ts', 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-}).outputText;
-new Function('require', 'module', 'exports', code)(name => name === 'server-only' ? {} : require(name), mod, mod.exports);
-const { resolveRaffleList, getPublishedRaffleList } = mod.exports;
+function loadRaffleModule(filename) {
+  const mod = { exports: {} };
+  const code = ts.transpileModule(readFileSync(`src/features/raffle/${filename}.ts`, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  }).outputText;
+  new Function('require', 'module', 'exports', code)(name => {
+    if (name === 'server-only') return {};
+    if (name === './raffle-window') return loadRaffleModule('raffle-window');
+    return require(name);
+  }, mod, mod.exports);
+  return mod.exports;
+}
+const { resolveRaffleList, getPublishedRaffleList, resolveRaffleCover } = loadRaffleModule('raffle-list-service');
 const now = Date.parse('2026-10-07T00:00:00Z');
 const base = { id: '550e8400-e29b-41d4-a716-446655440000', slug: 'meowhe-release', title: 'Meowhe', summary: null,
   product_id: null, is_published: true, is_test: false, status: 'OPEN', published_at: '2026-10-06T00:00:00Z',
@@ -69,7 +76,6 @@ test('reader is independently gated and uses bounded anonymous no-store reads; e
 });
 
 test('covers bind to a published parent and exact active colorway; common art is fallback only', () => {
-  const { resolveRaffleCover } = mod.exports;
   const productId = '550e8400-e29b-41d4-a716-446655440001';
   const variantId = '550e8400-e29b-41d4-a716-446655440002';
   const otherId = '550e8400-e29b-41d4-a716-446655440003';

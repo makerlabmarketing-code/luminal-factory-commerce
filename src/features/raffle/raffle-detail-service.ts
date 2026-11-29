@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/database.types";
 import { shippingCountrySchema, shippingMoneySchema } from "./raffle-shipping";
+import { getRaffleWindowPhase } from "./raffle-window";
 
 const raffleRowSchema = z.object({
   id: z.string().uuid(),
@@ -45,6 +46,7 @@ export type PublicRaffleDetail = Readonly<{
   productId: string | null;
   shippingRates?: Record<string, number>;
   presentationTimeZone: "Asia/Ho_Chi_Minh";
+  evaluatedAt: number;
 }>;
 
 function getPublicRaffleConfig(
@@ -96,28 +98,35 @@ export const getPublishedRaffleBySlug = cache(async (slug: string): Promise<Publ
   const parsed = raffleRowSchema.safeParse(data);
   if (!parsed.success) return null;
 
-  const rates = await client.from("raffle_shipping_rates")
-    .select("country_code,customer_minor").eq("raffle_id", parsed.data.id);
-  const result = z.array(z.object({
-    country_code: shippingCountrySchema, customer_minor: shippingMoneySchema,
-  })).safeParse(rates.data);
+  const row = parsed.data;
+  let shippingRates: PublicRaffleDetail["shippingRates"];
+  if (isRaffleEntryPresentationEnabled() && row.status === "OPEN" &&
+    getRaffleWindowPhase(row.opens_at, row.closes_at, Date.now()) === "during") {
+    const { data: rates } = await client.from("raffle_shipping_rates")
+      .select("country_code,customer_minor").eq("raffle_id", row.id);
+    const result = z.array(z.object({
+      country_code: shippingCountrySchema, customer_minor: shippingMoneySchema,
+    })).safeParse(rates);
+    if (result.success && result.data.length > 0) {
+      shippingRates = Object.fromEntries(result.data.map(rate => [rate.country_code, rate.customer_minor]));
+    }
+  }
 
   return {
-    ...(result.success && result.data.length > 0 ? {
-      shippingRates: Object.fromEntries(result.data.map(rate => [rate.country_code, rate.customer_minor])),
-    } : {}),
-    id: parsed.data.id,
-    slug: parsed.data.slug,
-    title: parsed.data.title,
-    summary: parsed.data.summary,
-    rulesSummary: parsed.data.rules_summary,
-    status: parsed.data.status,
-    rulesVersion: parsed.data.rules_version,
-    opensAt: parsed.data.opens_at,
-    closesAt: parsed.data.closes_at,
-    publishedAt: parsed.data.published_at,
-    productId: parsed.data.product_id,
+    ...(shippingRates ? { shippingRates } : {}),
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    rulesSummary: row.rules_summary,
+    status: row.status,
+    rulesVersion: row.rules_version,
+    opensAt: row.opens_at,
+    closesAt: row.closes_at,
+    publishedAt: row.published_at,
+    productId: row.product_id,
     presentationTimeZone: "Asia/Ho_Chi_Minh",
+    evaluatedAt: Date.now(),
   };
 });
 

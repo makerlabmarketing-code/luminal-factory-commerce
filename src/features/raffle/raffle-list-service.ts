@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import { getRaffleWindowPhase } from './raffle-window';
 
 const rowSchema = z.object({
   id: z.uuid(),
@@ -81,20 +82,19 @@ export function resolveRaffleList(payload: unknown, now: number, serviceUrl = ''
     if (!parsed.success) continue;
     const row = parsed.data;
     if (Date.parse(row.published_at) > now || seen.has(row.slug)) continue;
-    const opens = row.opens_at ? Date.parse(row.opens_at) : NaN;
-    const closes = row.closes_at ? Date.parse(row.closes_at) : NaN;
+    const phase = getRaffleWindowPhase(row.opens_at, row.closes_at, now);
     let state: RaffleListEntry['state'];
     if (row.status === 'CANCELLED') state = 'cancelled';
     else {
-      if (!Number.isFinite(opens) || !Number.isFinite(closes) || closes <= opens) continue;
+      if (phase === 'invalid') continue;
       if (row.status === 'SCHEDULED') {
-        if (opens <= now) continue; // Never manufacture an OPEN transition.
+        if (phase !== 'before') continue; // Never manufacture an OPEN transition.
         state = 'upcoming';
       } else if (row.status === 'OPEN') {
-        if (opens > now) continue;
-        state = closes > now ? 'open' : 'closed';
+        if (phase === 'before') continue;
+        state = phase === 'during' ? 'open' : 'closed';
       } else {
-        if (closes > now) continue;
+        if (phase !== 'after') continue;
         state = row.status === 'COMPLETED' ? 'completed' : 'closed';
       }
     }

@@ -3,6 +3,7 @@ import { getTranslator, getLocale } from "@/lib/i18n/server";
 import Link from "@/lib/i18n/link";
 import type { PublicRaffleDetail } from "./raffle-detail-service";
 import { RaffleEntryForm } from "./raffle-entry-form";
+import { getRaffleWindowPhase } from "./raffle-window";
 
 const statusLabels: Record<PublicRaffleDetail["status"], string> = {
   DRAFT: "Draft",
@@ -17,13 +18,29 @@ const statusLabels: Record<PublicRaffleDetail["status"], string> = {
   CANCELLED: "Đã huỷ",
 };
 
-function formatTime(value: string | null, timeZone: string, locale: string): string {
-  if (!value) return "Chưa công bố";
-  return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
+function getStatusLabel(raffle: PublicRaffleDetail, phase: ReturnType<typeof getRaffleWindowPhase>) {
+  if (raffle.status === "CANCELLED") return statusLabels.CANCELLED;
+  if (raffle.status === "SCHEDULED" && phase === "before") return statusLabels.SCHEDULED;
+  if (raffle.status === "OPEN" && phase === "during") return statusLabels.OPEN;
+  if (phase === "after" && raffle.status !== "SCHEDULED" && raffle.status !== "DRAFT") {
+    return statusLabels[raffle.status === "OPEN" ? "CLOSED" : raffle.status];
+  }
+  return "Release information is unavailable";
+}
+
+function RaffleTime({ value, timeZone, locale, fallback }: {
+  value: string | null;
+  timeZone: string;
+  locale: string;
+  fallback: string;
+}) {
+  if (!value || !Number.isFinite(Date.parse(value))) return fallback;
+  const date = new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
     dateStyle: "long",
     timeStyle: "short",
     timeZone,
   }).format(new Date(value));
+  return <time dateTime={value}>{date}</time>;
 }
 type RaffleDetailViewProps = Readonly<{
   raffle: PublicRaffleDetail;
@@ -34,13 +51,15 @@ type RaffleDetailViewProps = Readonly<{
 export async function RaffleDetailView({ raffle, entryEnabled, turnstileSiteKey }: RaffleDetailViewProps) {
   const tr = await getTranslator();
   const locale = await getLocale();
-  const canPresentEntry = raffle.status === "OPEN";
+  const phase = getRaffleWindowPhase(raffle.opensAt, raffle.closesAt, raffle.evaluatedAt);
+  const statusLabel = getStatusLabel(raffle, phase);
+  const canPresentEntry = raffle.status === "OPEN" && phase === "during";
 
   return (
     <>
       <section className="section" aria-labelledby="raffle-detail-title">
         <div className="section-heading">
-          <p className="eyebrow">{tr("Luminal raffle ·")}{" "}{tr(statusLabels[raffle.status])}</p>
+          <p className="eyebrow">{tr("Luminal raffle ·")}{" "}{tr(statusLabel)}</p>
           <div>
             <h1 id="raffle-detail-title">{raffle.title}</h1>
             {raffle.summary ? <p className="lede">{raffle.summary}</p> : null}
@@ -56,9 +75,9 @@ export async function RaffleDetailView({ raffle, entryEnabled, turnstileSiteKey 
           <p>{tr("Máy chủ và database quyết định entry có hợp lệ hay không; đồng hồ trên trình duyệt chỉ để hiển thị.")}</p>
         </div>
         <dl className="raffle-detail-facts">
-          <div><dt>{tr("Trạng thái")}</dt><dd>{tr(statusLabels[raffle.status])}</dd></div>
-          <div><dt>{tr("Mở")}</dt><dd>{tr(formatTime(raffle.opensAt, raffle.presentationTimeZone, locale))}</dd></div>
-          <div><dt>{tr("Đóng")}</dt><dd>{tr(formatTime(raffle.closesAt, raffle.presentationTimeZone, locale))}</dd></div>
+          <div><dt>{tr("Trạng thái")}</dt><dd>{tr(statusLabel)}</dd></div>
+          <div><dt>{tr("Mở")}</dt><dd><RaffleTime value={raffle.opensAt} timeZone={raffle.presentationTimeZone} locale={locale} fallback={tr("Chưa công bố")} /></dd></div>
+          <div><dt>{tr("Đóng")}</dt><dd><RaffleTime value={raffle.closesAt} timeZone={raffle.presentationTimeZone} locale={locale} fallback={tr("Chưa công bố")} /></dd></div>
           <div><dt>{tr("Múi giờ")}</dt><dd>{raffle.presentationTimeZone}</dd></div>
         </dl>
       </section>
