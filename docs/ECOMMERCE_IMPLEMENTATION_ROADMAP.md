@@ -1,5 +1,13 @@
 # Ecommerce implementation roadmap
 
+## 2026-11-29 — C-050 browser regression harness
+
+The guest visual smoke runs the Home gallery in Chromium on the existing viewport
+matrix. It gates on six decoded photos, forward and reverse scroll in motion
+mode, usable photos in reduced motion, and opening and closing the preview. A
+live featured-raffle homepage reports that gallery coverage was skipped. Retain
+real iPhone and Android checks for visual motion and frame pacing.
+
 ## 2026-10-01 — Live Hero material and preview settings
 
 Reported preview settings were hard to observe because changing settings

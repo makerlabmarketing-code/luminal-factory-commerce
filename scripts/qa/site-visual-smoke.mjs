@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { verifyHomeGallery } from "./home-gallery-smoke.mjs";
 
 const base = "https://luminalfactory.com/en";
 const output = "artifacts/visual-smoke";
@@ -11,7 +12,10 @@ const sizes = [
   { name: "mobile", width: 390, height: 844 },
 ];
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.QA_CHROMIUM_EXECUTABLE || undefined,
+});
 const report = [];
 let failed = false;
 
@@ -19,7 +23,8 @@ async function visit(context, route, size) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message.slice(0, 180)));
-  await page.goto(base + route, { waitUntil: "domcontentloaded", timeout: 45_000 });
+  const response = await page.goto(base + route, { waitUntil: "domcontentloaded", timeout: 45_000 });
+  assert.ok(response?.ok(), `${route || "/"} ${size.name} HTTP ${response?.status() ?? "no response"}`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
   const info = await page.evaluate(() => ({
@@ -67,6 +72,7 @@ try {
     {
       const { page, info, errors } = await visit(context, "", size);
       await capture(page, `home-hero-${size.name}`);
+      const gallery = await verifyHomeGallery(page);
       const making = page.locator("[data-made-at-luminal-header]");
       await making.scrollIntoViewIfNeeded({ timeout: 20_000 });
       await page.waitForTimeout(400);
@@ -75,7 +81,7 @@ try {
       assert.ok(!["rgb(10, 10, 10)", "rgb(0, 0, 0)"].includes(bg),
         `Making header still has an opaque background: ${bg}`);
       await capture(page, `home-making-${size.name}`);
-      report.push({ route: "/", viewport: size.name, headerBackground: bg, ...info, pageErrors: errors });
+      report.push({ route: "/", viewport: size.name, headerBackground: bg, gallery, ...info, pageErrors: errors });
       await page.close();
     }
 
