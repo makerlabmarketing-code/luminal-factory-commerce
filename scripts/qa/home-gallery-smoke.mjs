@@ -14,14 +14,10 @@ export async function verifyHomeGallery(page) {
   const tiles = chapter.locator(tileSelector);
   assert.equal(await tiles.count(), 6, "Home gallery must show six photos");
   const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const geometry = await chapter.evaluate((section) => ({
-    start: section.getBoundingClientRect().top + scrollY,
-    stage: section.querySelector("[data-home-gallery-viewport]")?.offsetHeight || innerHeight,
-  }));
-  const scrollToChapterOffset = (offset) => page.evaluate(
-    (top) => window.scrollTo({ top, behavior: "instant" }),
-    geometry.start + offset,
-  );
+  const scrollToChapterOffset = (ratio) => chapter.evaluate((section, viewportRatio) => {
+    const stage = section.querySelector("[data-home-gallery-viewport]")?.offsetHeight || innerHeight;
+    window.scrollTo({ top: section.getBoundingClientRect().top + scrollY + stage * viewportRatio, behavior: "instant" });
+  }, ratio);
   const waitForGrid = (moving) => page.waitForFunction(
     ({ selector, expected }) => document.querySelector(selector)?.inert === expected,
     { selector: gridSelector, expected: moving },
@@ -29,7 +25,7 @@ export async function verifyHomeGallery(page) {
   );
 
   if (!reduced) {
-    await scrollToChapterOffset(-geometry.stage * 1.1);
+    await scrollToChapterOffset(-1.1);
     await page.waitForFunction(
       (selector) => document.querySelector(selector)?.dataset.galleryMotion === "ready",
       chapterSelector,
@@ -37,7 +33,7 @@ export async function verifyHomeGallery(page) {
     );
     await scrollToChapterOffset(0);
     await waitForGrid(true);
-    const settledOffset = getGalleryArrivalPadding(geometry.stage, geometry.stage);
+    const settledOffset = getGalleryArrivalPadding(1, 1) + 0.15;
     await scrollToChapterOffset(settledOffset);
     await waitForGrid(false);
     await scrollToChapterOffset(0);
@@ -57,7 +53,27 @@ export async function verifyHomeGallery(page) {
   await tiles.first().click();
   const preview = chapter.getByRole("dialog", { name: "Image preview" });
   await preview.waitFor({ state: "visible" });
+  const position = preview.getByRole("status");
+  const image = preview.locator("figure img");
+  const firstSource = await image.getAttribute("src");
+  assert.match(await position.innerText(), /1 \/ 6$/);
+  const next = preview.getByRole("button", { name: "Next image" });
+  const previous = preview.getByRole("button", { name: "Previous image" });
+  for (const button of [next, previous]) {
+    const bounds = await button.boundingBox();
+    assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44, "Preview controls must be touch-sized");
+  }
+  await next.click();
+  assert.match(await position.innerText(), /2 \/ 6$/);
+  assert.notEqual(await image.getAttribute("src"), firstSource);
+  await page.keyboard.press("ArrowLeft");
+  assert.match(await position.innerText(), /1 \/ 6$/);
+  await previous.click();
+  assert.match(await position.innerText(), /6 \/ 6$/);
+  await page.keyboard.press("ArrowRight");
+  assert.match(await position.innerText(), /1 \/ 6$/);
   await page.keyboard.press("Escape");
   await preview.waitFor({ state: "hidden" });
-  return { mode: reduced ? "reduced-motion" : "scroll-motion", galleryChecked: true, photos: 6 };
+  assert.equal(await tiles.first().evaluate(tile => tile === document.activeElement), true, "Closing should restore focus to the opener");
+  return { previewNavigation: true, mode: reduced ? "reduced-motion" : "scroll-motion", galleryChecked: true, photos: 6 };
 }

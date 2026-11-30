@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { HomeGalleryMedia } from "@/content/homepage-media";
 import { useTranslator } from "@/lib/i18n/client";
@@ -14,7 +15,15 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
   const posterRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState<HomeGalleryMedia | null>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const selected = selectedIndex === null ? null : items[selectedIndex];
+
+  function stepImage(direction: -1 | 1) {
+    setSelectedIndex(index => index === null || !items.length
+      ? index
+      : (index + direction + items.length) % items.length);
+  }
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -240,10 +249,13 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         <Image src="/images/home/hero.webp" fill alt="" sizes="(max-width: 699px) 48vw, 420px" />
       </div>
       <div ref={gridRef} className={styles.grid} data-home-chapter-photo>
-        {items.map(item => (
+        {items.map((item, index) => (
           <div key={item.id} className={styles.slot}>
             <button type="button" className={styles.tile} data-home-gallery-card
-              aria-label={`${tr("View image")}: ${item.alt}`} onClick={() => setSelected(item)}>
+              aria-label={`${tr("View image")}: ${item.alt}`} onClick={event => {
+                openerRef.current = event.currentTarget;
+                setSelectedIndex(index);
+              }}>
               <Image fill src={item.src} alt="" sizes="(max-width: 699px) 52vw, (max-width: 1100px) 45vw, 680px"
                 style={{ objectPosition: item.objectPosition ?? "center" }} />
             </button>
@@ -258,12 +270,30 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         </span>
       </div>
       <dialog ref={dialogRef} className={styles.dialog} aria-label={tr("Image preview")}
-        onClose={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+        onClose={() => {
+          setSelectedIndex(null);
+          openerRef.current?.focus({ preventScroll: true });
+          openerRef.current = null;
+        }}
+        onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
+        onKeyDown={event => {
+          if (items.length < 2 || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+          event.preventDefault();
+          stepImage(event.key === "ArrowLeft" ? -1 : 1);
+        }}>
         <form method="dialog"><button className="button-link button-secondary">{tr("Close")}</button></form>
         {selected && (
           <figure>
             <div className={styles.preview}><Image fill src={selected.src} alt={selected.alt} sizes="(max-width: 900px) 88vw, 900px" /></div>
-            <figcaption>{selected.colorway}</figcaption>
+            <figcaption className={styles.previewFooter}>
+              <span role="status" aria-atomic="true">{selected.colorway} <span className={styles.previewCount}>{(selectedIndex ?? 0) + 1} / {items.length}</span></span>
+              {items.length > 1 && (
+                <span className={styles.previewActions}>
+                  <button type="button" aria-label={tr("Previous image")} onClick={() => stepImage(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
+                  <button type="button" aria-label={tr("Next image")} onClick={() => stepImage(1)}><ChevronRight size={20} aria-hidden="true" /></button>
+                </span>
+              )}
+            </figcaption>
           </figure>
         )}
       </dialog>

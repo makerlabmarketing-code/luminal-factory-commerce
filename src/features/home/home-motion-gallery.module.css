@@ -59,8 +59,45 @@
 
 .dialog::backdrop { background: #08060be8; }
 .dialog form { display: flex; justify-content: flex-end; margin-bottom: .75rem; }
-.dialog figcaption { margin-top: .6rem; }
-.preview { position: relative; height: min(66svh, 40rem); }
+.previewFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .65rem;
+}
+
+.previewCount {
+  display: inline-block;
+  margin-inline-start: .5rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.previewActions {
+  display: flex;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+
+.previewActions button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  cursor: pointer;
+}
+
+.previewActions button:hover { background: rgb(255 255 255 / 7%); }
+.previewActions button:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.preview {
+  position: relative;
+  width: min(100%, 62svh, 40rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
 .preview img { object-fit: contain; }
 
 @media (max-width: 699px) {

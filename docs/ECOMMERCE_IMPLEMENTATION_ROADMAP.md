@@ -1,5 +1,12 @@
 # Ecommerce implementation roadmap
 
+## 2026-11-30 — C-050 gallery preview navigation
+
+The Home gallery preview now lets collectors browse the six photographs without
+closing the dialog. It has labeled previous/next controls, keyboard arrows,
+a position indicator, and focus restoration on close. The browser harness checks
+these interactions in both scroll-motion and reduced-motion modes.
+
 ## 2026-11-29 — C-050 browser regression harness
 
 The guest visual smoke runs the Home gallery in Chromium on the existing viewport
