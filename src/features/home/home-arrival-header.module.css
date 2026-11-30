@@ -396,7 +396,7 @@
     position: fixed;
     inset: 0;
     place-items: center;
-    background: radial-gradient(ellipse at center, #0a1017, #050505f5 58%, #050505ee);
+    background: radial-gradient(ellipse at center, #0a1017, #050505 58%);
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
@@ -406,7 +406,7 @@
   .header[data-hero-loading="true"] .heroLoadingVeil {
     opacity: 1;
     visibility: visible;
-    transition: opacity 180ms ease-in;
+    transition: none;
   }
 
   .heroLoadingStatus {
