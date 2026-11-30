@@ -1,5 +1,14 @@
 # Ecommerce implementation roadmap
 
+## 2026-11-30 — Home loading regression harness
+
+The browser harness builds and tests the current commit on loopback. It holds
+the client bundle to check the server-rendered loading cover, logo alignment,
+and visibility and keyboard focus of the navigation. It then tests the handoff
+on viewer load and error, the CSS fail-safe, and the phone and reduced-motion
+fallbacks. The load and error events are simulated. Physical-device frame
+pacing and transfer time for the actual 3D model remain separate checks.
+
 ## 2026-11-30 — Archive colorway navigation
 
 Each Meowhe record offers direct links to the other approved colorways under

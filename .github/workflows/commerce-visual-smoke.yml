@@ -6,7 +6,9 @@ on:
     paths:
       - ".github/workflows/commerce-visual-smoke.yml"
       - "scripts/qa/site-visual-smoke.mjs"
+      - "scripts/qa/home-entry-smoke.mjs"
       - "scripts/qa/home-gallery-smoke.mjs"
+      - "src/app/*/page.tsx"
       - "src/app/globals.css"
       - "src/app/*/archive/**"
       - "src/app/*/shop/**"
@@ -40,8 +42,18 @@ jobs:
       - name: Install project and pinned test-only browser
         run: |
           npm ci
-          npm install --no-save --package-lock=false playwright@1.65.1
-          npx playwright install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/luminal-visual-tools" --no-save playwright@1.65.1
+          ln -s "$RUNNER_TEMP/luminal-visual-tools/node_modules/playwright" node_modules/playwright
+          "$RUNNER_TEMP/luminal-visual-tools/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Verify Home loading on this commit
+        run: |
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 3145 > /tmp/luminal-home-entry.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3145/en -o /dev/null
+          node scripts/qa/home-entry-smoke.mjs
 
       - name: Guest route checks, Gallery interaction and visual evidence
         run: node scripts/qa/site-visual-smoke.mjs
