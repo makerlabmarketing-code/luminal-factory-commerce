@@ -1,7 +1,9 @@
-.heading { display:block; margin-bottom:2rem; }
-.title { font-size:clamp(2.25rem,6vw,4.5rem); line-height:1.08; margin:.75rem 0; letter-spacing:-.04em; }
+.page { padding-block: clamp(1.5rem, 3.2vw, 3.5rem) clamp(3rem, 6vw, 6rem); }
+.heading { margin-bottom: clamp(1.25rem, 2.25vw, 2rem); }
+.collection { color: var(--muted-foreground); line-height: 1.5; }
+.title { font-size:clamp(2.25rem,6vw,4.5rem); line-height:1.08; margin:.5rem 0; letter-spacing:-.04em; }
 .record { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto; }
-.copy { padding:clamp(1.25rem,4vw,3rem); align-self:center; min-width:0; }
+.copy { padding:clamp(1.25rem,4vw,3rem); align-self:start; min-width:0; }
 .copy h2 { margin:.75rem 0 1rem; font-size:clamp(1.5rem,2.5vw,2rem); font-weight:430; letter-spacing:-.025em; }
 .story { max-width:45ch; margin:0; color:var(--muted-foreground); line-height:1.7; }
 .facts { margin:2rem 0 0; }

@@ -125,8 +125,21 @@ try {
       await page.keyboard.press("Enter");
       await page.getByRole("heading", { level: 1, name: "Meowhe Mono" }).waitFor();
       assert.equal(await current.innerText(), "Mono");
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      assert.ok(overflow <= 5, `Archive record overflowed by ${overflow}px`);
+      const recordLayout = await page.evaluate(() => {
+        const title = document.querySelector("#archive-detail-title").getBoundingClientRect();
+        const photo = document.querySelector("main article .archive-media").getBoundingClientRect();
+        const details = [...document.querySelectorAll("main article h2")]
+          .find(heading => heading.textContent === "Object details").getBoundingClientRect();
+        return { titleTop: title.top + scrollY, photoTop: photo.top + scrollY,
+          detailsOffset: details.top - photo.top, overflow: document.documentElement.scrollWidth - innerWidth };
+      });
+      assert.ok(recordLayout.overflow <= 5, `Archive record overflowed by ${recordLayout.overflow}px`);
+      assert.ok(recordLayout.titleTop >= 90 && recordLayout.titleTop <= 200 && recordLayout.photoTop <= 335,
+        `Archive record starts too low: ${JSON.stringify(recordLayout)}`);
+      if (size.width > 800) assert.ok(recordLayout.detailsOffset <= 105,
+        `Object details should start near the top of the photograph: ${recordLayout.detailsOffset}px`);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await capture(page, `archive-record-first-fold-${size.name}`);
       await switcher.scrollIntoViewIfNeeded();
       await capture(page, `archive-record-${size.name}`);
       await page.getByRole("link", { name: /Back to the Archive/ }).click();
@@ -134,7 +147,7 @@ try {
       await page.locator("#archive-records").waitFor();
       const mobileNavigationChecked = size.width < 900;
       if (mobileNavigationChecked) await verifyMobileNavigation(page, size);
-      report.push({ route: "/archive", viewport: size.name, colorwayWidths: images, recordNavigationChecked: true, mobileNavigationChecked, ...info, pageErrors: errors });
+      report.push({ route: "/archive", viewport: size.name, colorwayWidths: images, recordNavigationChecked: true, recordLayout, mobileNavigationChecked, ...info, pageErrors: errors });
       await page.close();
     }
 

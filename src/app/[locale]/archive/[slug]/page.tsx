@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { Container } from "@/components/ui/container";
+import styles from "@/features/archive/archive-detail.module.css";
 import { ArchiveDetail } from "@/features/archive/archive-detail";
 import { getArchiveEntryBySlug, getCuratedArchiveEntries } from "@/features/archive/archive-content";
 
@@ -44,7 +45,7 @@ export default async function ArchiveDetailPage({ params }: ArchiveDetailPagePro
   return (
     <>
       <Header />
-      <main id="main-content" className="archive-route">
+      <main id="main-content" className={styles.page}>
         <Container>
           <ArchiveDetail entry={entry} />
         </Container>

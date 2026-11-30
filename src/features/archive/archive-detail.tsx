@@ -16,12 +16,12 @@ export async function ArchiveDetail({ entry }: ArchiveDetailProps) {
     (record) => record.collection === entry.collection && record.media.productionApproved && !record.isPlaceholder,
   );
   return (
-    <article className="archive-route-section" aria-labelledby="archive-detail-title">
-      <div className={`archive-route-heading ${styles.heading}`}>
+    <article aria-labelledby="archive-detail-title">
+      <div className={styles.heading}>
         <p className="eyebrow">{tr("Studio archive")}{entry.year ? ` · ${entry.year}` : ""}</p>
         <div>
           <h1 className={styles.title} id="archive-detail-title">{entry.title}</h1>
-          <p>{tr(entry.collection)}</p>
+          <p className={styles.collection}>{tr(entry.collection)}</p>
         </div>
       </div>
 
