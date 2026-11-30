@@ -395,6 +395,7 @@
     display: grid;
     position: fixed;
     inset: 0;
+    z-index: 5;
     place-items: center;
     background: radial-gradient(ellipse at center, #0a1017, #050505 58%);
     pointer-events: none;
@@ -414,6 +415,11 @@
     visibility: visible;
     transition: none;
     animation: releaseHeroLoadingVeil 0s var(--hero-loading-failsafe) forwards;
+  }
+
+  .header[data-hero-loading="true"] .shell {
+    visibility: hidden;
+    animation: revealHeaderShell 0s var(--hero-loading-failsafe) forwards;
   }
 
   .heroLoadingStatus {
@@ -438,10 +444,12 @@
 
   .header[data-hero-loading] .logoDock {
     --hero-dock-top: 1rem;
+    z-index: 6;
     transition: transform 1000ms cubic-bezier(.4,0,.2,1);
   }
 
   .header[data-hero-loading="true"] .logoDock {
+    visibility: visible;
     transform: translate3d(calc(50vw - var(--dock-gutter) - 1.75rem), calc(50svh - var(--hero-dock-top) - 1.75rem), 0) scale(2);
     transition: none;
     animation: releaseHeroLoadingLogo 0s var(--hero-loading-failsafe) forwards;
@@ -463,6 +471,10 @@
 
 @keyframes releaseHeroLoadingVeil {
   to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes revealHeaderShell {
+  to { visibility: visible; }
 }
 
 @keyframes releaseHeroLoadingLogo {
