@@ -390,7 +390,7 @@
   display: none;
 }
 
-@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .heroLoadingVeil {
     display: grid;
     position: fixed;
@@ -404,10 +404,16 @@
     transition: opacity var(--hero-veil-fade) ease-in-out, visibility 0s linear var(--hero-veil-fade);
   }
 
+  .header[data-hero-loading="true"] {
+    /* Leave the document usable if the client bundle never runs. */
+    --hero-loading-failsafe: 20s;
+  }
+
   .header[data-hero-loading="true"] .heroLoadingVeil {
     opacity: 1;
     visibility: visible;
     transition: none;
+    animation: releaseHeroLoadingVeil 0s var(--hero-loading-failsafe) forwards;
   }
 
   .heroLoadingStatus {
@@ -438,6 +444,7 @@
   .header[data-hero-loading="true"] .logoDock {
     transform: translate3d(calc(50vw - var(--dock-gutter) - 1.75rem), calc(50svh - var(--hero-dock-top) - 1.75rem), 0) scale(2);
     transition: none;
+    animation: releaseHeroLoadingLogo 0s var(--hero-loading-failsafe) forwards;
   }
 
   .header[data-hero-loading="true"] .logoDock::before,
@@ -451,4 +458,13 @@
 @keyframes heroLoadingBreathe {
   from { opacity: .35; transform: scaleX(.55); }
   to { opacity: 1; transform: scaleX(1); }
+}
+
+
+@keyframes releaseHeroLoadingVeil {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes releaseHeroLoadingLogo {
+  to { transform: none; }
 }

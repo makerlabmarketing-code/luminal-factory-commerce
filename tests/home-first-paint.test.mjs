@@ -118,12 +118,13 @@ function mountDesktopMotion(scrollY = 0) {
       return {};
     },
   });
-  const tree = fixtureModule.exports.HomeImmersiveExperience({ enabled: true, media: {}, presentation: { camera: {} } });
+  const tree = fixtureModule.exports.HomeImmersiveExperience({ enabled: true, media: { availability: 'available' }, presentation: { camera: {} } });
   const model = tree.props.children[1].props.children;
   model.props.ref.current = layer;
   const clean = afterMount();
   return {
     layer, light,
+    initiallyLoading: tree.props.children[0].props.heroLoading,
     ready: model.props.children.props.onFirstFrame,
     loading: model.props.children.props.onLoadingChange,
     loadingStates,
@@ -171,18 +172,20 @@ test('a first frame after restored scroll fades in without restarting the spatia
 });
 
 
-test('hero loading resolves once and scrolling bypasses a still-pending entry', () => {
+test('hero loading covers the initial render, resolves once, and lets early scrolling dismiss it', () => {
   const ready = mountDesktopMotion();
+  assert.equal(ready.initiallyLoading, true);
   ready.loading(true);
+  assert.deepEqual(ready.loadingStates, []);
   ready.loading(false);
   ready.loading(true);
-  assert.deepEqual(ready.loadingStates, [true, false]);
+  assert.deepEqual(ready.loadingStates, [false]);
   ready.clean();
 
   const scrolling = mountDesktopMotion();
   scrolling.loading(true);
   scrolling.scroll(300);
   scrolling.loading(false);
-  assert.deepEqual(scrolling.loadingStates, [true, false]);
+  assert.deepEqual(scrolling.loadingStates, [false]);
   scrolling.clean();
 });

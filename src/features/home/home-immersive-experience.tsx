@@ -161,14 +161,11 @@ function stateDistance(left: MotionState, right: MotionState) {
 export function HomeImmersiveExperience({ media, presentation, enabled }: HomeImmersiveExperienceProps) {
   const modelLayerRef = useRef<HTMLDivElement>(null);
   const startIntroRef = useRef<(() => void) | null>(null);
-  const [heroLoading, setHeroLoading] = useState(false);
+  const [heroLoading, setHeroLoading] = useState(enabled && media.availability === "available");
   const entryComplete = useRef(false);
   const onLoadingChange = useCallback((loading: boolean) => {
     if (entryComplete.current) return;
-    if (loading && window.scrollY <= 1 && !location.hash) {
-      setHeroLoading(true);
-      return;
-    }
+    if (loading && window.scrollY <= 1 && !location.hash) return;
     entryComplete.current = true;
     setHeroLoading(false);
   }, []);
