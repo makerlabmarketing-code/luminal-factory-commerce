@@ -400,7 +400,8 @@
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 420ms ease-out, visibility 0s linear 420ms;
+    --hero-veil-fade: 700ms;
+    transition: opacity var(--hero-veil-fade) ease-in-out, visibility 0s linear var(--hero-veil-fade);
   }
 
   .header[data-hero-loading="true"] .heroLoadingVeil {
@@ -431,7 +432,7 @@
 
   .header[data-hero-loading] .logoDock {
     --hero-dock-top: 1rem;
-    transition: transform 660ms cubic-bezier(.2,.75,.25,1);
+    transition: transform 1000ms cubic-bezier(.4,0,.2,1);
   }
 
   .header[data-hero-loading="true"] .logoDock {
