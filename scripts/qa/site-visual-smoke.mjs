@@ -112,9 +112,29 @@ try {
       const lightBg = await stage.locator('[class*="stageLight"]').evaluate((node) => getComputedStyle(node).backgroundImage);
       assert.ok(!lightBg.includes("conic-gradient"), "Misaligned directional spotlight has returned");
       await capture(page, `archive-colorways-${size.name}`);
+      await colorwayLinks.first().click();
+      await page.getByRole("heading", { level: 1, name: "Meowhe Lolipop" }).waitFor();
+      const switcher = page.getByRole("navigation", { name: "Meowhe colorways", exact: true });
+      const current = switcher.locator('[aria-current="page"]');
+      assert.equal(await current.innerText(), "Lolipop");
+      assert.equal(await switcher.getByRole("link").count(), 2);
+      const mono = switcher.getByRole("link", { name: "Mono", exact: true });
+      const bounds = await mono.boundingBox();
+      assert.ok(bounds && bounds.height >= 44, "Colorway link must be easy to tap");
+      await mono.focus();
+      await page.keyboard.press("Enter");
+      await page.getByRole("heading", { level: 1, name: "Meowhe Mono" }).waitFor();
+      assert.equal(await current.innerText(), "Mono");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(overflow <= 5, `Archive record overflowed by ${overflow}px`);
+      await switcher.scrollIntoViewIfNeeded();
+      await capture(page, `archive-record-${size.name}`);
+      await page.getByRole("link", { name: /Back to the Archive/ }).click();
+      await page.waitForURL("**/archive#archive-records");
+      await page.locator("#archive-records").waitFor();
       const mobileNavigationChecked = size.width < 900;
       if (mobileNavigationChecked) await verifyMobileNavigation(page, size);
-      report.push({ route: "/archive", viewport: size.name, colorwayWidths: images, mobileNavigationChecked, ...info, pageErrors: errors });
+      report.push({ route: "/archive", viewport: size.name, colorwayWidths: images, recordNavigationChecked: true, mobileNavigationChecked, ...info, pageErrors: errors });
       await page.close();
     }
 

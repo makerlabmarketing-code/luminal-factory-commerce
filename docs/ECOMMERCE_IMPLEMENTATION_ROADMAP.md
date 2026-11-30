@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-11-30 — Archive colorway navigation
+
+Each Meowhe record offers direct links to the other approved colorways under
+the photograph. The current colorway is marked, and the return link lands at
+the Archive record list. The guest smoke checks the full navigation loop.
+
 ## 2026-11-30 — C-050 gallery preview navigation
 
 The Home gallery preview now lets collectors browse the six photographs without

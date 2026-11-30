@@ -15,3 +15,33 @@
 .back { display:inline-flex; align-items:center; min-height:44px; }
 @media (max-width:800px) { .record { grid-template-columns:1fr; } }
 @media (max-width:600px) { .history { grid-template-columns:1fr; gap:.75rem; } .facts > div { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); } }
+
+.mediaColumn { min-width: 0; align-self: start; }
+.colorways { padding: .75rem; }
+.colorways ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+  gap: .375rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.colorway {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  min-height: 3.25rem;
+  height: 100%;
+  gap: .4rem;
+  padding: .4rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  font-size: .8125rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.colorway img { width: 2rem; height: 2rem; object-fit: cover; border-radius: .25rem; }
+a.colorway:hover { background: rgb(255 255 255 / 7%); }
+a.colorway:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.colorway[aria-current="page"] { border-color: var(--ice); background: rgb(185 233 255 / 8%); }
