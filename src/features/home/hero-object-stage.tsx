@@ -40,6 +40,7 @@ const MODEL_VIEWER_SCRIPT_SRC = "https://ajax.googleapis.com/ajax/libs/model-vie
 const HERO_IDLE_TIMEOUT_MS = 1200;
 const HERO_IDLE_FALLBACK_MS = 450;
 const HERO_ENHANCEMENT_TIMEOUT_MS = 6000;
+const HERO_ARRIVAL_TIMEOUT_MS = 15000;
 const HERO_DRAG_RETURN_RATE = 5.5;
 // The published ERP camera angle is the Hero resting pose. No hard-coded yaw addition.
 const HERO_POINTER_SETTLE_EPSILON_DEG = 0.01;
@@ -317,7 +318,7 @@ export function HeroObjectStage({
           loaderRef.current.style.opacity = "1";
         }
         // Cover the runtime download and registration as well as the model load.
-        enhancementTimeout = window.setTimeout(showError, HERO_ENHANCEMENT_TIMEOUT_MS);
+        enhancementTimeout = window.setTimeout(showError, onFirstFrame ? HERO_ARRIVAL_TIMEOUT_MS : HERO_ENHANCEMENT_TIMEOUT_MS);
         await ensureModelViewer();
         if (cancelled || failed || viewerRef.current) return;
 

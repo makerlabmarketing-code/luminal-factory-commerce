@@ -39,7 +39,7 @@ test("Hero renders the 3D scene without a replacement image", () => {
 
 test("Hero deadline begins before runtime registration and ignores a late runtime after fallback", () => {
   const viewerSetup = heroSource.slice(heroSource.indexOf("const mountViewer = async ()"));
-  assert.match(viewerSetup, /setTimeout\(showError, HERO_ENHANCEMENT_TIMEOUT_MS\);\s+await ensureModelViewer\(\);\s+if \(cancelled \|\| failed \|\| viewerRef\.current\) return/);
+  assert.match(viewerSetup, /setTimeout\(showError, onFirstFrame \? HERO_ARRIVAL_TIMEOUT_MS : HERO_ENHANCEMENT_TIMEOUT_MS\);\s+await ensureModelViewer\(\);\s+if \(cancelled \|\| failed \|\| viewerRef\.current\) return/);
   const fallback = heroSource.slice(heroSource.indexOf("const showError ="), heroSource.indexOf("const mountViewer ="));
   assert.match(fallback, /failed = true/);
   assert.match(fallback, /mount\.replaceChildren\(\)/);
