@@ -27,6 +27,8 @@ async function visit(context, route, size) {
   assert.ok(response?.ok(), `${route || "/"} ${size.name} HTTP ${response?.status() ?? "no response"}`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
+  await page.locator('header[data-layout="split"]:visible').waitFor();
+  await page.locator(".entry-route-loading").waitFor({ state: "hidden" });
   const info = await page.evaluate(() => ({
     horizontalOverflow: document.documentElement.scrollWidth - window.innerWidth,
     title: document.title,

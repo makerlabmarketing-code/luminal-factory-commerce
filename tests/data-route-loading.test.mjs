@@ -12,6 +12,13 @@ test("data-backed Shop routes expose a shared loading boundary", () => {
   assert.match(boundary, /<Footer \/>/);
 });
 
+test("the initial document can render the shared mark until route content is present", () => {
+  const layout = read("src/app/[locale]/layout.tsx");
+  const css = read("src/app/globals.css");
+  assert.match(layout, /entry-route-loading[\s\S]*?<RouteLoadingStatus[\s\S]*?\{children\}[\s\S]*?data-entry-complete/);
+  assert.match(css, /body:has\(#main-content, \[data-entry-complete\]\) \.entry-route-loading \{ display: none; \}/);
+});
+
 test("loading presentation is accessible and stays dependency-free", () => {
   const loader = read("src/components/ui/data-route-loading.tsx");
   const mark = read("src/components/ui/luminal-loading-mark.tsx");

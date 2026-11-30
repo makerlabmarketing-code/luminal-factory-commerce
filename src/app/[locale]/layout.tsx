@@ -1,5 +1,7 @@
 import { publicSiteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
+import { RouteLoadingStatus } from "@/components/ui/data-route-loading";
+import { translator } from "@/lib/i18n/translations";
 import { LuminalMotionLayer } from "@/components/motion/luminal-motion-layer";
 import "../globals.css";
 import "../hero-blend.css";
@@ -28,5 +30,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function RootLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <html lang={locale}><body><LocaleProvider locale={locale}><LuminalMotionLayer />{children}</LocaleProvider></body></html>;
+  const tr = translator(locale);
+  return (
+    <html lang={locale}>
+      <body>
+        <LocaleProvider locale={locale}>
+          <div className="data-route-loading entry-route-loading">
+            <RouteLoadingStatus label={tr("Đang tải nội dung")} />
+          </div>
+          <LuminalMotionLayer />
+          {children}
+          <span hidden data-entry-complete />
+        </LocaleProvider>
+      </body>
+    </html>
+  );
 }

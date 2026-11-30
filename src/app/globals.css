@@ -176,7 +176,8 @@ button { font: inherit; }
 .data-route-loading { min-height: calc(100svh - 4.75rem); display: grid; place-items: center; padding: 3rem 1rem; overflow: hidden; background: radial-gradient(circle at 50% 46%, rgba(73,204,242,.045), transparent 30%), var(--background); }
 .data-route-loading-status { display: grid; place-items: center; gap: .7rem; text-align: center; }
 .data-route-loading-label { color: #e8e8e3; font-size: .77rem; letter-spacing: .16em; text-transform: uppercase; }
-.data-route-loading-caption { color: var(--muted-foreground); font: .62rem var(--font-mono); letter-spacing: .18em; text-transform: uppercase; }
+.entry-route-loading { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+body:has(#main-content, [data-entry-complete]) .entry-route-loading { display: none; }
 @keyframes skeleton { to { background-position: -200% 0; } }
 @keyframes object-reveal { from { opacity: 0; transform: translateY(1.25rem) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 800px) {
