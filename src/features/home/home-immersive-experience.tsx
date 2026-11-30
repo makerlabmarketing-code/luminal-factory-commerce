@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { HomeMediaContract } from "@/content/homepage-media";
 import type { HeroModelPresentation } from "./hero-model-config";
 import { HeroObjectStage } from "./hero-object-stage";
@@ -161,6 +161,17 @@ function stateDistance(left: MotionState, right: MotionState) {
 export function HomeImmersiveExperience({ media, presentation, enabled }: HomeImmersiveExperienceProps) {
   const modelLayerRef = useRef<HTMLDivElement>(null);
   const startIntroRef = useRef<(() => void) | null>(null);
+  const [heroLoading, setHeroLoading] = useState(false);
+  const entryComplete = useRef(false);
+  const onLoadingChange = useCallback((loading: boolean) => {
+    if (entryComplete.current) return;
+    if (loading && window.scrollY <= 1 && !location.hash) {
+      setHeroLoading(true);
+      return;
+    }
+    entryComplete.current = true;
+    setHeroLoading(false);
+  }, []);
   const onFirstFrame = useCallback(() => startIntroRef.current?.(), []);
 
   useEffect(() => {
@@ -359,6 +370,7 @@ export function HomeImmersiveExperience({ media, presentation, enabled }: HomeIm
         scrollingUp = scrollY < previousScrollY;
         if (Math.abs(scrollY) > 1) {
           hasScrolled = true;
+          onLoadingChange(false);
           if (introStart !== undefined && !finishFrom) {
             finishFrom = { start: performance.now(), age: introAge };
           }
@@ -409,6 +421,8 @@ export function HomeImmersiveExperience({ media, presentation, enabled }: HomeIm
 
     rebuildKeyframes();
     schedule();
+    const dismissLoading = () => onLoadingChange(false);
+    window.addEventListener("pointerdown", dismissLoading, { passive: true });
     reducedMotion.addEventListener("change", handlePreference);
     compactMotion.addEventListener("change", handleResize);
     portraitTabletMotion.addEventListener("change", handleResize);
@@ -417,6 +431,7 @@ export function HomeImmersiveExperience({ media, presentation, enabled }: HomeIm
 
     return () => {
       startIntroRef.current = null;
+      window.removeEventListener("pointerdown", dismissLoading);
       if (frameHandle !== null) window.cancelAnimationFrame(frameHandle);
       copyAnimations.forEach(animation => animation.cancel());
       reducedMotion.removeEventListener("change", handlePreference);
@@ -436,15 +451,16 @@ export function HomeImmersiveExperience({ media, presentation, enabled }: HomeIm
     presentation.camera.phiDeg,
     presentation.camera.radiusPercent,
     presentation.camera.thetaDeg,
+    onLoadingChange,
   ]);
 
   return (
     <>
-      <HomeArrivalHeader split />
+      <HomeArrivalHeader split heroLoading={enabled ? heroLoading : undefined} />
       {enabled && (
         <div className={styles.experience} data-home-immersive-experience="true">
           <div ref={modelLayerRef} className={styles.modelLayer} data-home-immersive-model="true">
-            <HeroObjectStage media={media} presentation={presentation} preload allowTouch3d showLoadingIndicator={false} onFirstFrame={onFirstFrame} />
+            <HeroObjectStage media={media} presentation={presentation} preload allowTouch3d showLoadingIndicator={false} onFirstFrame={onFirstFrame} onLoadingChange={onLoadingChange} />
           </div>
         </div>
       )}

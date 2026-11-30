@@ -70,6 +70,7 @@ test('homepage renders usable copy immediately and reveals the model from its fi
 
 function mountDesktopMotion(scrollY = 0) {
   let afterMount;
+  const loadingStates = [];
   let clock = 0;
   const raf = new Map();
   const listeners = new Map();
@@ -110,7 +111,7 @@ function mountDesktopMotion(scrollY = 0) {
       querySelector: (selector) => selector.includes('"hero"') ? sections.hero : selector.includes('"featured"') ? sections.featured : null,
     },
     require: (name) => {
-      if (name === 'react') return { useCallback: fn => fn, useEffect: fn => { afterMount = fn; }, useRef: initial => ({ current: initial }) };
+      if (name === 'react') return { useState: value => [value, next => loadingStates.push(next)], useCallback: fn => fn, useEffect: fn => { afterMount = fn; }, useRef: initial => ({ current: initial }) };
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (name === './hero-object-stage') return { HeroObjectStage: stageName };
       if (name.endsWith('.css')) return { default: {} };
@@ -124,6 +125,8 @@ function mountDesktopMotion(scrollY = 0) {
   return {
     layer, light,
     ready: model.props.children.props.onFirstFrame,
+    loading: model.props.children.props.onLoadingChange,
+    loadingStates,
     frame(time) { clock = time; const work = [...raf.values()]; raf.clear(); work.forEach(fn => fn(time)); },
     scroll(y) { frameQueue.window.scrollY = y; listeners.get('scroll')(); },
     clean,
@@ -165,4 +168,21 @@ test('a first frame after restored scroll fades in without restarting the spatia
   assert.equal(model.layer.style.transform, restored);
   assert.equal(model.layer.style.opacity, '1.0000');
   model.clean();
+});
+
+
+test('hero loading resolves once and scrolling bypasses a still-pending entry', () => {
+  const ready = mountDesktopMotion();
+  ready.loading(true);
+  ready.loading(false);
+  ready.loading(true);
+  assert.deepEqual(ready.loadingStates, [true, false]);
+  ready.clean();
+
+  const scrolling = mountDesktopMotion();
+  scrolling.loading(true);
+  scrolling.scroll(300);
+  scrolling.loading(false);
+  assert.deepEqual(scrolling.loadingStates, [true, false]);
+  scrolling.clean();
 });

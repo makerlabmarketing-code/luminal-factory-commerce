@@ -385,3 +385,69 @@
 .header[data-layout="split"] .railLabel { left: calc(var(--dock-gutter) + 4.25rem); }
 .header[data-layout="split"] .desktopNav,
 .header[data-layout="split"] .menuButton { right: var(--dock-gutter); }
+
+.heroLoadingVeil {
+  display: none;
+}
+
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .heroLoadingVeil {
+    display: grid;
+    position: fixed;
+    inset: 0;
+    place-items: center;
+    background: radial-gradient(ellipse at center, #0a1017, #050505f5 58%, #050505ee);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 420ms ease-out, visibility 0s linear 420ms;
+  }
+
+  .header[data-hero-loading="true"] .heroLoadingVeil {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 180ms ease-in;
+  }
+
+  .heroLoadingStatus {
+    position: absolute;
+    top: calc(50svh + 4.8rem);
+    display: grid;
+    justify-items: center;
+    gap: .75rem;
+    color: var(--muted-foreground);
+    font: .65rem var(--font-mono, ui-monospace, monospace);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  .heroLoadingStatus::before {
+    content: "";
+    width: 7rem;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--ice), transparent);
+    animation: heroLoadingBreathe 1.4s ease-in-out infinite alternate;
+  }
+
+  .header[data-hero-loading] .logoDock {
+    --hero-dock-top: 1rem;
+    transition: transform 660ms cubic-bezier(.2,.75,.25,1);
+  }
+
+  .header[data-hero-loading="true"] .logoDock {
+    transform: translate3d(calc(50vw - var(--dock-gutter) - 1.75rem), calc(50svh - var(--hero-dock-top) - 1.75rem), 0) scale(2);
+    transition: none;
+  }
+
+  .header[data-hero-loading="true"] .logoDock::before,
+  .header[data-hero-loading="true"] .logoDock::after { animation: none; }
+}
+
+@media (min-width: 700px) and (max-width: 899px) {
+  .header[data-hero-loading] .logoDock { --hero-dock-top: .65rem; }
+}
+
+@keyframes heroLoadingBreathe {
+  from { opacity: .35; transform: scaleX(.55); }
+  to { opacity: 1; transform: scaleX(1); }
+}

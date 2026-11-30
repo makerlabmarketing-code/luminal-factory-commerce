@@ -11,7 +11,7 @@ import { RaffleHeaderNotice } from "@/features/raffle/raffle-header-notice";
 
 type HeaderStage = "waiting" | "revealed";
 
-export function HomeArrivalHeader({ stage = "revealed", rafflePreview = false, split = false }: Readonly<{ stage?: HeaderStage; rafflePreview?: boolean; split?: boolean }>) {
+export function HomeArrivalHeader({ stage = "revealed", rafflePreview = false, split = false, heroLoading }: Readonly<{ stage?: HeaderStage; rafflePreview?: boolean; split?: boolean; heroLoading?: boolean }>) {
   const tr = useTranslator();
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -102,10 +102,17 @@ export function HomeArrivalHeader({ stage = "revealed", rafflePreview = false, s
       className={styles.header}
       data-stage={stage}
       data-layout={split ? "split" : undefined}
+      data-hero-loading={heroLoading}
       inert={stage === "waiting"}
       data-menu-open={menuOpen ? "true" : "false"}
     >
       <a className="skip-link" href="#main-content">{tr("Bỏ qua đến nội dung chính")}</a>
+
+      {heroLoading !== undefined && (
+        <div className={styles.heroLoadingVeil} aria-hidden={!heroLoading}>
+          {heroLoading && <div className={styles.heroLoadingStatus} role="status">{tr("Loading 3D object")}</div>}
+        </div>
+      )}
 
       <div className={styles.shell}>
         <span className={styles.rail} aria-hidden="true" />

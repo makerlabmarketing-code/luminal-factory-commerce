@@ -16,6 +16,7 @@ type HeroObjectStageProps = Readonly<{
   mobileOnly?: boolean;
   showLoadingIndicator?: boolean;
   onFirstFrame?: () => void;
+  onLoadingChange?: (loading: boolean) => void;
 }>;
 
 type NetworkInformationLike = {
@@ -98,6 +99,7 @@ export function HeroObjectStage({
   mobileOnly = false,
   showLoadingIndicator = true,
   onFirstFrame,
+  onLoadingChange,
 }: HeroObjectStageProps) {
   const tr = useTranslator();
   const [capabilityRevision, setCapabilityRevision] = useState(0);
@@ -116,6 +118,7 @@ export function HeroObjectStage({
     const stage = stageRef.current;
     const mount = modelMountRef.current;
     if (!stage || !mount || media.availability !== "available") {
+      onLoadingChange?.(false);
       return;
     }
 
@@ -141,12 +144,14 @@ export function HeroObjectStage({
     const phoneViewport = window.matchMedia("(max-width: 699px)").matches;
     if (phoneViewport) {
       stage.dataset.heroMode = "disabled-mobile";
+      onLoadingChange?.(false);
       mount.style.display = "none";
       return;
     }
     const webGLAvailable = !reducedMotion && supportsWebGL();
     const canEnhance = webGLAvailable && !constrainedNetwork && (finePointer || allowTouch3d);
     if (!canEnhance) {
+      onLoadingChange?.(false);
       stage.dataset.heroMode = !webGLAvailable ? "static-no-webgl" : constrainedNetwork ? "static-constrained-network" : "static-coarse-pointer";
       mount.style.display = "none";
       return;
@@ -295,6 +300,7 @@ export function HeroObjectStage({
       if (cancelled || failed) return;
       failed = true;
       stage.dataset.heroMode = "unavailable-3d";
+      onLoadingChange?.(false);
       if (enhancementTimeout !== null) window.clearTimeout(enhancementTimeout);
       viewerRef.current = null;
       mount.replaceChildren();
@@ -305,6 +311,7 @@ export function HeroObjectStage({
     const mountViewer = async () => {
       try {
         stage.dataset.heroMode = "loading-3d";
+        onLoadingChange?.(true);
         if (loaderRef.current) {
           loaderRef.current.style.display = "flex";
           loaderRef.current.style.opacity = "1";
@@ -371,6 +378,7 @@ export function HeroObjectStage({
           }
           if (!onFirstFrame) {
             mount.style.opacity = "1";
+            onLoadingChange?.(false);
             return;
           }
           // Let the loaded viewer render before the home timeline reveals it.
@@ -379,6 +387,7 @@ export function HeroObjectStage({
             onFirstFrame();
             mount.style.transition = "none";
             mount.style.opacity = "1";
+            onLoadingChange?.(false);
           }));
         }, { once: true });
 
@@ -447,7 +456,7 @@ export function HeroObjectStage({
       viewerRef.current = null;
       mount.replaceChildren();
     };
-  }, [capabilityRevision, allowTouch3d, media.alt, media.availability, mobileOnly, onFirstFrame, preload, presentation]);
+  }, [capabilityRevision, allowTouch3d, media.alt, media.availability, mobileOnly, onFirstFrame, onLoadingChange, preload, presentation]);
 
   return (
     <div
