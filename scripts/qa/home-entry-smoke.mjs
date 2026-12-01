@@ -74,6 +74,22 @@ async function verifyEntry({ width, height = 900, outcome, reducedMotion = "no-p
         assert.equal(await control.isVisible(), false, "Hydration must not expose navigation");
         await viewer.dispatchEvent(outcome);
         await page.locator('header[data-hero-loading="false"]').waitFor();
+        const dockTransition = await logo.evaluate(async (element) => {
+          const transition = element.getAnimations().find((animation) => animation.transitionProperty === "transform");
+          if (!transition) return null;
+
+          const shell = element.parentElement;
+          let movingFrames = 0;
+          let revealedEarly = false;
+          while (transition.playState === "running") {
+            movingFrames += 1;
+            revealedEarly ||= getComputedStyle(shell).visibility !== "hidden";
+            await new Promise(requestAnimationFrame);
+          }
+          return { movingFrames, revealedEarly };
+        });
+        assert.ok(dockTransition?.movingFrames, "Expected to observe the logo move to its dock");
+        assert.equal(dockTransition.revealedEarly, false, "Navigation must wait until the logo finishes moving");
       }
     }
 

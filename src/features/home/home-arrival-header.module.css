@@ -391,6 +391,10 @@
 }
 
 @media (min-width: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .header[data-hero-loading] {
+    --hero-dock-duration: 1000ms;
+  }
+
   .heroLoadingVeil {
     display: grid;
     position: fixed;
@@ -422,6 +426,14 @@
     animation: revealHeaderShell 0s var(--hero-loading-failsafe) forwards;
   }
 
+  .header[data-hero-loading="false"] .shell {
+    transition: visibility 0s var(--hero-dock-duration);
+  }
+
+  .header[data-hero-loading="false"] .shell > :not(.logoDock) {
+    animation: fadeInDockedNavigation 320ms ease var(--hero-dock-duration) backwards;
+  }
+
   .heroLoadingStatus {
     position: absolute;
     top: calc(50svh + 4.8rem);
@@ -445,11 +457,11 @@
   .header[data-hero-loading] .logoDock {
     --hero-dock-top: 1rem;
     z-index: 6;
-    transition: transform 1000ms cubic-bezier(.4,0,.2,1);
+    visibility: visible;
+    transition: transform var(--hero-dock-duration) cubic-bezier(.4,0,.2,1);
   }
 
   .header[data-hero-loading="true"] .logoDock {
-    visibility: visible;
     transform: translate3d(calc(50vw - var(--dock-gutter) - 1.75rem), calc(50svh - var(--hero-dock-top) - 1.75rem), 0) scale(2);
     transition: none;
     animation: releaseHeroLoadingLogo 0s var(--hero-loading-failsafe) forwards;
@@ -475,6 +487,10 @@
 
 @keyframes revealHeaderShell {
   to { visibility: visible; }
+}
+
+@keyframes fadeInDockedNavigation {
+  from { opacity: 0; }
 }
 
 @keyframes releaseHeroLoadingLogo {
