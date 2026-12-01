@@ -631,9 +631,8 @@ html.luminal-motion-ready .wave-home [data-luminal-reveal="home-copy"] {
 
 .wave-home[data-home-immersive="true"] .hero-atmosphere {
   background:
-    radial-gradient(ellipse at 75% 49%, rgba(138, 67, 76, .18), transparent 39%),
-    conic-gradient(from 152deg at 75% 0%, transparent 0deg, rgba(197, 137, 92, .085) 17deg, transparent 34deg),
-    linear-gradient(112deg, #050505 18%, #0e0910 74%, #050505);
+    radial-gradient(ellipse 82% 44% at 54% 48%, rgb(92 159 200 / 23%), rgb(46 78 112 / 10%) 54%, transparent),
+    linear-gradient(180deg, #050505, #0c0b10 66%, var(--home-photo-entry-surface));
 }
 
 @media (min-width: 1024px) {
@@ -667,8 +666,8 @@ html.luminal-motion-ready .wave-home [data-luminal-reveal="home-copy"] {
     inset: 0;
     opacity: var(--hero-atmosphere-light, .58);
     background:
-      radial-gradient(ellipse at 50% 45%, rgba(138, 67, 76, .18), transparent 40%),
-      conic-gradient(from 152deg at 50% 0%, transparent 0deg, rgba(197, 137, 92, .085) 17deg, transparent 34deg);
+      radial-gradient(ellipse 30% 46% at 46% 42%, rgb(105 180 220 / 39%), rgb(63 111 151 / 18%) 49%, transparent),
+      radial-gradient(ellipse 36% 42% at 61% 57%, rgb(191 153 208 / 12%), transparent);
   }
 }
 
