@@ -26,8 +26,9 @@ test("The rail ties desktop travel to native scroll and keeps a manual reduced-m
   assert.match(css, /\[data-process-pinned\] \.stage \{\s*position: sticky/);
   assert.match(home, /<MadeAtLuminalRail[\s\S]*<CollectorGuide \/>[\s\S]*<\/MadeAtLuminalRail>/);
   assert.match(rail, /distance - travel/);
-  assert.match(rail, /nextPanel\.inert = handoff < handoffWidth - 1/);
+  assert.match(rail, /nextPanel\.inert = handoff < handoffWidth - 1 \|\| progress > 0/);
   assert.match(css, /\.curtain \{[^}]*transform: translateX\(var\(--process-handoff, 0px\)\)/);
   assert.match(css, /\.nextPanel \{\s*position: absolute;\s*inset: 0/);
+  assert.match(rail, /commercePanel\.inert = progress < 1/);
   assert.doesNotMatch(css, /\.nextPanel[^{}]*\{[^}]*transform:/);
 });

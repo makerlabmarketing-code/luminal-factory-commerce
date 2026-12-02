@@ -19,33 +19,41 @@ type MadeAtLuminalRailProps = Readonly<{
   closing: string;
   steps: readonly ProcessStep[];
   children: ReactNode;
+  afterGuide: ReactNode;
 }>;
 
-export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps, children }: MadeAtLuminalRailProps) {
+export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps, children, afterGuide }: MadeAtLuminalRailProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const nextPanelRef = useRef<HTMLDivElement>(null);
+  const commercePanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
     const viewport = viewportRef.current;
     const track = trackRef.current;
     const nextPanel = nextPanelRef.current;
-    if (!section || !viewport || !track || !nextPanel) return;
+    const commercePanel = commercePanelRef.current;
+    if (!section || !viewport || !track || !nextPanel || !commercePanel) return;
+    if (!CSS.supports("mask-size", "100% 20%, 100% 20%")) return;
 
     const desktop = window.matchMedia("(min-width: 900px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let travel = 0;
     let handoffWidth = 0;
+    let guideHoldDistance = 0;
+    let shutterDistance = 0;
     let frame = 0;
 
     function measure() {
-      if (!section || !viewport || !nextPanel) return;
+      if (!section || !viewport || !nextPanel || !commercePanel) return;
       if (!desktop.matches) {
         section.removeAttribute("data-process-pinned");
         section.style.removeProperty("--process-travel");
         section.style.removeProperty("--process-handoff");
+        section.style.removeProperty("--luminal-shutter-progress");
         nextPanel.inert = false;
+        commercePanel.inert = false;
         viewport.tabIndex = 0;
         travel = 0;
         return;
@@ -54,7 +62,12 @@ export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps,
       travel = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
       handoffWidth = viewport.clientWidth;
       section.toggleAttribute("data-process-pinned", travel > 0);
-      section.style.setProperty("--process-travel", `${travel > 0 ? travel + handoffWidth : 0}px`);
+      const stageHeight = nextPanel.clientHeight;
+      guideHoldDistance = stageHeight * .3;
+      shutterDistance = stageHeight * .8;
+      const totalTravel = travel + handoffWidth + guideHoldDistance + shutterDistance;
+      section.style.setProperty("--process-travel", `${travel > 0 ? totalTravel : 0}px`);
+      commercePanel.inert = travel > 0;
       nextPanel.inert = travel > 0;
       viewport.tabIndex = travel > 0 ? -1 : 0;
       schedule();
@@ -64,18 +77,23 @@ export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps,
       if (!travel || frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        if (!travel || !section || !viewport || !nextPanel) return;
+        if (!travel || !section || !viewport || !nextPanel || !commercePanel) return;
         const distance = -section.getBoundingClientRect().top;
         viewport.scrollLeft = Math.max(0, Math.min(travel, distance));
         const handoff = Math.max(0, Math.min(handoffWidth, distance - travel));
         section.style.setProperty("--process-handoff", `${-handoff}px`);
-        nextPanel.inert = handoff < handoffWidth - 1;
+        const shutterStart = travel + handoffWidth + guideHoldDistance;
+        const progress = Math.max(0, Math.min(1, (distance - shutterStart) / shutterDistance));
+        section.style.setProperty("--luminal-shutter-progress", String(progress));
+        nextPanel.inert = handoff < handoffWidth - 1 || progress > 0;
+        commercePanel.inert = progress < 1;
       });
     }
 
     const observer = new ResizeObserver(measure);
     observer.observe(viewport);
     observer.observe(track);
+    observer.observe(nextPanel);
     desktop.addEventListener("change", measure);
     window.addEventListener("scroll", schedule, { passive: true });
     measure();
@@ -127,6 +145,9 @@ export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps,
         </div>
         <div ref={nextPanelRef} className={styles.nextPanel} data-process-next>
           <div className={styles.nextScene} data-process-next-scene>{children}</div>
+        </div>
+        <div ref={commercePanelRef} className={styles.commercePanel} data-process-commerce>
+          {afterGuide}
         </div>
       </div>
     </section>
