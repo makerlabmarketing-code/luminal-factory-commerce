@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { HomeGalleryMedia } from "@/content/homepage-media";
 import { useTranslator } from "@/lib/i18n/client";
-import { getGalleryArrival, getGalleryArrivalPadding, getGalleryArrivalOffset, getGalleryHeroPose, getGalleryPanelTransform, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionOpacity, getGalleryStripPanel, galleryEntryViewportRatio, galleryHeadingProgress, gallerySettleProgress, galleryStripEndProgress } from "./home-gallery-motion";
+import { getGalleryArrival, getGalleryArrivalPadding, getGalleryArrivalOffset, getGalleryHeroPose, getGalleryPanelTransform, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionMotion, getGalleryStripPanel, galleryEntryViewportRatio, galleryHeadingProgress, gallerySettleProgress, galleryStripEndProgress } from "./home-gallery-motion";
 import styles from "./home-motion-gallery.module.css";
 
 const maxSlices = 7;
@@ -59,7 +59,10 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         tile.style.removeProperty("z-index");
       }
       if (poster) poster.style.opacity = "0";
-      if (caption) caption.style.opacity = "0";
+      if (caption) {
+        caption.style.removeProperty("opacity");
+        caption.style.removeProperty("--caption-offset");
+      }
       if (grid) {
         grid.inert = false;
         delete grid.dataset.moving;
@@ -91,7 +94,11 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         chapter.style.setProperty("--gallery-arrival-padding", `${padding}px`);
       }
       chapter.toggleAttribute("data-gallery-show-heading", progress >= galleryHeadingProgress);
-      if (caption) caption.style.opacity = String(getGalleryCaptionOpacity(progress));
+      if (caption) {
+        const { opacity, offsetVw } = getGalleryCaptionMotion(progress);
+        caption.style.opacity = String(opacity);
+        caption.style.setProperty("--caption-offset", `${offsetVw}vw`);
+      }
 
       const moving = progress < gallerySettleProgress;
       grid.inert = moving;

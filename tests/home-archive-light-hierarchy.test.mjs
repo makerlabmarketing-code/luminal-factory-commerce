@@ -148,7 +148,7 @@ test("Gallery tiles enter in reading order from their own viewport edges", async
 });
 
 test("The extended spiral overlaps the staggered gallery arrival", async () => {
-  const { galleryArrivalProgress, galleryCoverProgress, gallerySettleProgress, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionOpacity, getGalleryArrivalPadding, galleryStripEndProgress } = await import("../src/features/home/home-gallery-motion.ts");
+  const { galleryArrivalProgress, galleryCoverProgress, gallerySettleProgress, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionMotion, getGalleryArrivalPadding, galleryStripEndProgress } = await import("../src/features/home/home-gallery-motion.ts");
   const viewport = 900;
   const entry = 0.88 * viewport;
   const topAtCover = entry - 2.25 * galleryCoverProgress * viewport;
@@ -160,10 +160,12 @@ test("The extended spiral overlaps the staggered gallery arrival", async () => {
   for (const top of [(newTop + topAtStripEnd) / 2, topAtStripEnd + 130]) {
     assert.ok(Math.abs(getGallerySettleOffset(getGalleryProgress(top, viewport), viewport) - (newTop - top)) < 0.00001);
   }
-  assert.equal(getGalleryCaptionOpacity(0), 0);
-  assert.ok(getGalleryCaptionOpacity(galleryArrivalProgress) < 1);
-  assert.equal(getGalleryCaptionOpacity(0.705), 0);
-  assert.equal(getGalleryCaptionOpacity(gallerySettleProgress), 0);
+  assert.equal(getGalleryCaptionMotion(0).opacity, 0);
+  assert.ok(getGalleryCaptionMotion(0.30).offsetVw > getGalleryCaptionMotion(0.55).offsetVw);
+  assert.equal(getGalleryCaptionMotion(galleryArrivalProgress).offsetVw, 0);
+  assert.ok(getGalleryCaptionMotion(galleryArrivalProgress).opacity < 1);
+  assert.equal(getGalleryCaptionMotion(0.705).opacity, 0);
+  assert.equal(getGalleryCaptionMotion(gallerySettleProgress).opacity, 0);
   assert.ok(Math.abs(newTop + getGalleryArrivalPadding(viewport, 660) + 330 - viewport / 2) < 0.00001);
   assert.ok(newTop + getGalleryArrivalPadding(viewport, 1100) >= 87);
 });

@@ -62,22 +62,39 @@
 
 .galleryCaption {
   position: sticky;
-  top: 50svh;
+  top: 48svh;
   height: 0;
   z-index: 4;
-  color: #d5caba;
-  text-align: center;
-  font-size: clamp(.72rem, 1vw, 1rem);
-  letter-spacing: .10em;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  column-gap: clamp(.5rem, 2.1vw, 2.25rem);
+  color: rgb(224 218 207 / 72%);
+  font-size: clamp(1.55rem, 7.7vw, 7.2rem);
+  font-weight: 420;
+  line-height: 1.12;
+  letter-spacing: -.065em;
+  text-transform: uppercase;
   opacity: 0;
   pointer-events: none;
+  user-select: none;
 }
 
 .galleryCaption span {
-  display: block;
-  margin-inline: auto;
-  width: min(82%, 22rem);
-  transform: translateY(-50%);
+  grid-row: 1;
+  transform: translate3d(var(--caption-offset, 22vw), -50%, 0);
+  white-space: nowrap;
+}
+
+.galleryCaption span:first-child {
+  grid-column: 1;
+  justify-self: end;
+  transform: translate3d(calc(-1 * var(--caption-offset, 22vw)), -50%, 0);
+}
+
+.galleryCaption span:last-child {
+  grid-column: 2;
+  justify-self: start;
 }
 
 @media (prefers-reduced-motion: reduce) {

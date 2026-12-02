@@ -94,8 +94,11 @@ export function getGalleryHeroPose(progress: number, meetAngle: number) {
   return { travel, yaw: mix(meetAngle, 0, travel), visible: progress < galleryCoverProgress };
 }
 
-export function getGalleryCaptionOpacity(progress: number) {
-  return ease(0.40, 0.54, progress) * (1 - ease(0.645, 0.704, progress));
+export function getGalleryCaptionMotion(progress: number) {
+  return {
+    opacity: ease(0.16, 0.30, progress) * (1 - ease(0.595, 0.704, progress)),
+    offsetVw: mix(22, 0, ease(0.16, 0.63, progress)),
+  };
 }
 
 export function getGalleryCoverWidth(width: number, height: number) {
