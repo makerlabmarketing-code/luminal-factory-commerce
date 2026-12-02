@@ -125,7 +125,9 @@ export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps,
             </div>
           </div>
         </div>
-        <div ref={nextPanelRef} className={styles.nextPanel} data-process-next>{children}</div>
+        <div ref={nextPanelRef} className={styles.nextPanel} data-process-next>
+          <div className={styles.nextScene} data-process-next-scene>{children}</div>
+        </div>
       </div>
     </section>
   );
