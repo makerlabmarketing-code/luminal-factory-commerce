@@ -678,65 +678,6 @@ html.luminal-motion-ready .wave-home [data-luminal-reveal="home-copy"] {
   .wave-home[data-home-immersive="true"] .revival-hero-copy { display: block; }
 }
 
-/* The upper rim follows the hero's opening light and fades as the hero leaves. */
-.revival-hero {
-  view-timeline-name: --hero-edge-progress;
-}
-
-.hero-edge-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--hero-atmosphere-light, .9);
-}
-
-.hero-edge-light::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse min(28rem, 42vw) clamp(5rem, 13vw, 13rem) at 83% 12%, rgb(107 180 234 / 19%), transparent),
-    radial-gradient(ellipse min(13rem, 23vw) 4.25rem at 92% 10%, rgb(156 208 243 / 18%), transparent);
-}
-
-.hero-edge-light::after {
-  content: "";
-  position: absolute;
-  inset-block-start: clamp(5rem, 10.4svh, 7.25rem);
-  inset-inline-end: clamp(1.2rem, 4vw, 4rem);
-  inline-size: min(44vw, 37rem);
-  block-size: 2px;
-  background: linear-gradient(90deg, transparent 9%, rgb(108 168 211 / 17%) 41%, rgb(167 219 250 / 62%) 78%, rgb(217 242 255 / 80%) 89%, transparent);
-  box-shadow: 0 -1px 14px -1px rgb(132 189 235 / 28%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .hero-edge-light {
-      animation: dim-hero-edge linear both;
-      animation-timeline: --hero-edge-progress;
-      animation-range: exit 0% exit 66%;
-    }
-  }
-}
-
-@keyframes dim-hero-edge {
-  from { opacity: var(--hero-atmosphere-light, .9); }
-  to { opacity: 0; }
-}
-
-@media (max-width: 699px) {
-  .hero-edge-light::before {
-    background: radial-gradient(ellipse 14rem 5rem at 85% 5.75rem, rgb(110 181 225 / 17%), transparent);
-  }
-
-  .hero-edge-light::after {
-    inset-block-start: 5.25rem;
-    inline-size: 48vw;
-    block-size: 1px;
-  }
-}
-
 .home-featured-links { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 1.5rem; }
 
 .featured-object-immersive > div { z-index: 20; }
