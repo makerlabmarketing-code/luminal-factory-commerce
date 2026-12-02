@@ -73,7 +73,9 @@ export async function HomePage() {
         {featuredRaffle ? <HomeRaffleSpotlight raffle={featuredRaffle} /> : null}
 
         <section className="revival-hero" aria-labelledby="hero-title" data-home-3d-section="hero">
-          <div className="hero-atmosphere" aria-hidden="true" />
+          <div className="hero-atmosphere" aria-hidden="true">
+            <div className="hero-edge-light" />
+          </div>
           <Container className={`revival-hero-inner ${immersive ? "" : "lg:!grid-cols-[minmax(0,.72fr)_minmax(28rem,1.28fr)] lg:!gap-[clamp(2rem,5vw,6rem)]"}`}>
             <div className="revival-hero-copy">
               <div className="revival-hero-title">
