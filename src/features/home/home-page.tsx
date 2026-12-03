@@ -159,12 +159,12 @@ export async function HomePage() {
           <section className={photoStyles.photoChapter} aria-labelledby="gallery-title" data-home-3d-section="gallery" data-home-photo-handoff>
             <span className={photoStyles.galleryViewport} data-home-gallery-viewport aria-hidden="true" />
             <div className={photoStyles.galleryCaption} data-home-gallery-caption aria-hidden="true">
-              <span>Meowhe</span>
-              <span>{tr("Colorways")}</span>
+              <span>{tr("Form")}</span>
+              <span>{tr("Finish")}</span>
             </div>
             <Container className={photoStyles.galleryContainer}>
-              <header className={`editorial-heading ${photoStyles.photoCopy}`} data-luminal-reveal="home-copy">
-                <div><p className="eyebrow">{tr("Colorway studies")}</p><h2 id="gallery-title">{tr("Meowhe colorways")}</h2></div>
+              <header className={photoStyles.photoCopy}>
+                <h2 id="gallery-title">{tr("Meowhe colorways")}</h2>
                 <Link className="text-link" href="/archive/meowhe-mono">{tr("View object record")}<span aria-hidden="true">↗</span></Link>
               </header>
               <HomeMotionGallery items={galleryPhotos} />

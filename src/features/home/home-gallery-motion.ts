@@ -15,7 +15,6 @@ export const galleryEntryViewportRatio = 0.88;
 export const galleryCoverProgress = entryProgress + flightDuration * ((Math.PI - angleStart) / angleTravel);
 export const galleryArrivalProgress = 0.662;
 export const galleryStripEndProgress = 0.742;
-export const galleryHeadingProgress = 0.89;
 export const gallerySettleProgress = 0.99;
 
 const spiralScrollStart = galleryCoverProgress * scrollDistanceRatio;
@@ -99,6 +98,10 @@ export function getGalleryCaptionMotion(progress: number) {
     opacity: ease(0.16, 0.30, progress) * (1 - ease(0.595, 0.704, progress)),
     offsetVw: mix(22, 0, ease(0.16, 0.63, progress)),
   };
+}
+
+export function getGalleryHeadingOpacity(progress: number) {
+  return ease(0.89, 0.98, progress);
 }
 
 export function getGalleryCoverWidth(width: number, height: number) {

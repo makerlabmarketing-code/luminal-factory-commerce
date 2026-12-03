@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { HomeGalleryMedia } from "@/content/homepage-media";
 import { useTranslator } from "@/lib/i18n/client";
-import { getGalleryArrival, getGalleryArrivalPadding, getGalleryArrivalOffset, getGalleryHeroPose, getGalleryPanelTransform, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionMotion, getGalleryStripPanel, galleryEntryViewportRatio, galleryHeadingProgress, gallerySettleProgress, galleryStripEndProgress } from "./home-gallery-motion";
+import { getGalleryArrival, getGalleryArrivalPadding, getGalleryArrivalOffset, getGalleryHeroPose, getGalleryPanelTransform, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionMotion, getGalleryStripPanel, galleryEntryViewportRatio, getGalleryHeadingOpacity, gallerySettleProgress, galleryStripEndProgress } from "./home-gallery-motion";
 import styles from "./home-motion-gallery.module.css";
 
 const maxSlices = 7;
@@ -93,7 +93,9 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         const padding = getGalleryArrivalPadding(stageHeight, contentHeight);
         chapter.style.setProperty("--gallery-arrival-padding", `${padding}px`);
       }
-      chapter.toggleAttribute("data-gallery-show-heading", progress >= galleryHeadingProgress);
+      const headingOpacity = getGalleryHeadingOpacity(progress);
+      chapter.style.setProperty("--gallery-heading-opacity", String(headingOpacity));
+      chapter.toggleAttribute("data-gallery-show-heading", headingOpacity > 0);
       if (caption) {
         const { opacity, offsetVw } = getGalleryCaptionMotion(progress);
         caption.style.opacity = String(opacity);
@@ -218,6 +220,7 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
       if (chapter && !motionAllowed()) {
         delete chapter.dataset.galleryMotion;
         chapter.style.removeProperty("--gallery-arrival-padding");
+        chapter.style.removeProperty("--gallery-heading-opacity");
         chapter.removeAttribute("data-gallery-show-heading");
         clearTiles();
       }
@@ -240,6 +243,7 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
       window.cancelAnimationFrame(frame);
       delete chapter.dataset.galleryMotion;
       chapter.style.removeProperty("--gallery-arrival-padding");
+      chapter.style.removeProperty("--gallery-heading-opacity");
       chapter.removeAttribute("data-gallery-show-heading");
       clearTiles();
     };
