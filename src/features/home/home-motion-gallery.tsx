@@ -94,7 +94,15 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         chapter.style.setProperty("--gallery-arrival-padding", `${padding}px`);
       }
       const moving = progress < gallerySettleProgress;
-      chapter.toggleAttribute("data-gallery-show-heading", !moving);
+      const columns = compact.matches ? 2 : 3;
+      const lastInFirstRow = Math.min(columns, tiles.length) - 1;
+      const showHeading = !moving || (progress >= galleryStripEndProgress && getGalleryArrival(progress, lastInFirstRow) === 1);
+      const settleOffset = getGallerySettleOffset(progress, stageHeight);
+      chapter.toggleAttribute("data-gallery-show-heading", showHeading);
+      if (showHeading && heading) {
+        // Match the landed top row in viewport space until the gallery returns to normal flow.
+        heading.style.setProperty("--gallery-heading-offset", `${settleOffset}px`);
+      }
       if (caption) {
         const { opacity, offsetVw } = getGalleryCaptionMotion(progress);
         caption.style.opacity = String(opacity);
@@ -170,8 +178,6 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         });
       }
 
-      const settleOffset = getGallerySettleOffset(progress, stageHeight);
-      const columns = compact.matches ? 2 : 3;
       const rows = Math.ceil(tiles.length / columns);
       tiles.forEach((tile, index) => {
         const slot = dimensions[index];

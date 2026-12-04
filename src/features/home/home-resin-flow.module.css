@@ -77,6 +77,10 @@
   visibility: hidden;
 }
 
+.photoChapter[data-gallery-motion="ready"][data-gallery-show-heading] .photoCopy > * {
+  translate: 0 var(--gallery-heading-offset, 0px);
+}
+
 
 .galleryCaption {
   position: sticky;
