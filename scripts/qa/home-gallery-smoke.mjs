@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getGalleryArrivalPadding } from "../../src/features/home/home-gallery-motion.ts";
+import { getGalleryArrivalPadding, getGallerySettleOffset } from "../../src/features/home/home-gallery-motion.ts";
 
 const chapterSelector = "[data-home-photo-handoff]";
 const gridSelector = "[data-home-chapter-photo]";
@@ -12,6 +12,7 @@ export async function verifyHomeGallery(page) {
 
   const chapter = page.locator(chapterSelector);
   const tiles = chapter.locator(tileSelector);
+  const heading = chapter.locator("#gallery-title");
   assert.equal(await tiles.count(), 6, "Home gallery must show six photos");
   const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const scrollToChapterOffset = (ratio) => chapter.evaluate((section, viewportRatio) => {
@@ -34,8 +35,16 @@ export async function verifyHomeGallery(page) {
     await scrollToChapterOffset(0);
     await waitForGrid(true);
     const settledOffset = getGalleryArrivalPadding(1, 1) + 0.15;
+    const lateArrivalOffset = getGalleryArrivalPadding(1, 1) + getGallerySettleOffset(0.94, 1);
+    await scrollToChapterOffset(lateArrivalOffset);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await heading.isVisible(), false, "The title must stay hidden during the last part of photo arrival");
     await scrollToChapterOffset(settledOffset);
     await waitForGrid(false);
+    await heading.waitFor({ state: "visible" });
+    await scrollToChapterOffset(lateArrivalOffset);
+    await waitForGrid(true);
+    assert.equal(await heading.isVisible(), false, "Reversing into photo arrival must hide the title");
     await scrollToChapterOffset(0);
     await waitForGrid(true);
     await scrollToChapterOffset(settledOffset);
@@ -44,6 +53,7 @@ export async function verifyHomeGallery(page) {
     await tiles.last().scrollIntoViewIfNeeded();
     await waitForGrid(false);
     assert.equal(await chapter.getAttribute("data-gallery-motion"), null);
+    assert.equal(await heading.isVisible(), true);
   }
 
   await page.waitForFunction((selector) => {

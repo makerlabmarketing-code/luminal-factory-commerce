@@ -100,10 +100,6 @@ export function getGalleryCaptionMotion(progress: number) {
   };
 }
 
-export function getGalleryHeadingOpacity(progress: number) {
-  return ease(0.89, 0.98, progress);
-}
-
 export function getGalleryCoverWidth(width: number, height: number) {
   return 2 * Math.sin(cardAngle / 2) * radiusFor(width, height) * cameraScale(Math.PI);
 }
