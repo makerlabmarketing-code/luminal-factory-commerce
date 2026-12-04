@@ -60,6 +60,7 @@ export async function HomePage() {
     ...step,
     image: media.gallery.find((image) => image.id === processImageIds[index]),
   }));
+  const revivalPhoto = media.gallery.find((image) => image.id === "lolipop-candy-stones");
 
   return (
     <>
@@ -173,10 +174,26 @@ export async function HomePage() {
         ) : null}
 
         <section className="brand-revival [content-visibility:auto] [contain-intrinsic-size:auto_620px]" aria-labelledby="revival-title" data-home-3d-section="revival">
-          <Container>
-            <p className="eyebrow" data-luminal-reveal="home-copy">{tr("A studio in transition")}</p>
-            <h2 id="revival-title" data-luminal-reveal="home-copy"><span>{tr("Lazy Factory")}</span><i aria-hidden="true">→</i>{tr("Luminal Factory")}</h2>
-            <p data-luminal-reveal="home-copy">{tr("Same independent studio. A new chapter.")}</p>
+          <Container className="brand-revival-inner">
+            <div className="brand-revival-copy">
+              <h2 id="revival-title">{tr("From Lazy Factory to Luminal Factory")}</h2>
+              <p>{tr("Meowhe first appeared under the Lazy Factory name. Lolipop, Mictlán and Mono are three colorways from that chapter.")}</p>
+              <p>{tr("At Luminal Factory, we still make artisan keycaps in small batches and finish each piece by hand.")}</p>
+              <Link className="text-link" href="/archive">{tr("Explore the Archive")}<span aria-hidden="true">↗</span></Link>
+            </div>
+            {revivalPhoto && (
+              <figure className="brand-revival-figure">
+                <div className="brand-revival-media">
+                  <Image
+                    src={revivalPhoto.src}
+                    alt={revivalPhoto.alt}
+                    sizes="(max-width: 800px) calc(100vw - 2rem), (max-width: 1200px) 41vw, 480px"
+                    fill
+                  />
+                </div>
+                <figcaption>{tr("Lolipop Meowhe · Lazy Factory archive")}</figcaption>
+              </figure>
+            )}
           </Container>
         </section>
 
