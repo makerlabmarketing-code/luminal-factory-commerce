@@ -72,4 +72,4 @@ This is a **no-write handoff checklist**, not permission to publish. No entries,
 
 - **PASS (recorded):** C-048 Shop presentation gate and responsive repair; CI 404/404; guest browser 20/20 viewports, no overflow/JS page errors. Evidence: GitHub Actions runs 44004094192 and 44004094187.
 - **PENDING:** owner-approved real release facts and media, authenticated Raffle/ERP publish and entry checks, live timing, Production HMAC scope acceptance, and non-test launch approval.
-- **Next safe engineering slice:** automated and guest-only regression checks of the five public Raffle presentation states using deterministic in-memory/test fixtures, never Production records.
+- **Guest fixture browser coverage:** `node scripts/qa/raffle-state-smoke.mjs` checks the empty, upcoming, open, closed and unavailable states at 320, 768 and 1440 px. The suite builds a local storefront pointed at a read-only HTTPS fixture server. It verifies the guest copy, localized timing markup, keyboard navigation, recovery links, form visibility and horizontal layout without submitting an entry.

@@ -8,6 +8,7 @@ on:
       - "scripts/qa/site-visual-smoke.mjs"
       - "scripts/qa/home-entry-smoke.mjs"
       - "scripts/qa/home-gallery-smoke.mjs"
+      - "scripts/qa/raffle-state-smoke.mjs"
       - "src/app/*/page.tsx"
       - "src/app/globals.css"
       - "src/app/*/archive/**"
@@ -57,6 +58,9 @@ jobs:
 
       - name: Guest route checks, Gallery interaction and visual evidence
         run: node scripts/qa/site-visual-smoke.mjs
+
+      - name: Check Raffle guest states with local fixtures
+        run: node scripts/qa/raffle-state-smoke.mjs
 
       - name: Upload QA screenshots
         if: always()
