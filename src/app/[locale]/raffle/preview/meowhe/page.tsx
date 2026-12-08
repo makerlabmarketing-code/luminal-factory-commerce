@@ -11,7 +11,7 @@ import { formatShippingUsd } from "@/features/raffle/raffle-shipping";
 import styles from "@/features/raffle/raffle-discovery.module.css";
 
 export const metadata: Metadata = {
-  title: "Meowhe Raffle Preview | Luminal Factory",
+  title: "Meowhe Raffle Preview",
   robots: { index: false, follow: false },
 };
 

@@ -239,9 +239,9 @@
   align-items: start;
   padding: 5.8rem 0.8rem 1rem;
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
-  transition: opacity 240ms ease, visibility 0s linear 240ms;
+  /* The closed panel is inert. Keep visibility out of the fade so focus can enter on open. */
+  transition: opacity 240ms ease;
 }
 
 .menuBackdrop {
@@ -286,17 +286,14 @@
   box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.24);
 }
 
-.mobilePanel i {
-  font-style: normal;
+.mobilePanel a svg {
   color: rgba(185, 233, 255, 0.55);
 }
 
 .header[data-menu-open="true"] .mobilePanel {
   z-index: 1;
   opacity: 1;
-  visibility: visible;
   pointer-events: auto;
-  transition: opacity 240ms ease;
 }
 
 .header[data-menu-open="true"] .mobilePanel li {

@@ -24,6 +24,10 @@ Prioritize C-041: Raffle discovery/detail, timing and clearly distinguished `OPE
 
 Current blocker: a real published Raffle with approved media, opens/closes times, eligibility/selection/payment/shipping/FAQ is needed for authenticated/live-entry acceptance. Keep demo countdown labeled demonstration and never substitute mock release for production.
 
+The guest visual suite now also covers `/en/raffle/preview/meowhe` at all four
+viewports. It checks image decoding, `noindex`, keyboard activation, form reflow,
+and navigation back to the public releases. It never submits the sample form.
+
 
 ## C-041 release-readiness acceptance checklist (17 Nov 2026)
 

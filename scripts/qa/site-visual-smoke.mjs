@@ -45,13 +45,16 @@ async function capture(page, name) {
 async function verifyMobileNavigation(page, viewport) {
   const toggle = page.getByRole("button", { name: "Open menu", exact: true });
   const mobile = page.getByRole("navigation", { name: "Mobile main navigation", exact: true });
+  const panel = page.locator("#home-arrival-mobile-menu");
 
+  assert.equal(await panel.evaluate(element => element.inert), true);
   await toggle.click();
   await page.waitForFunction(() => document.activeElement?.getAttribute("href") === "/en/raffle");
   assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden");
   assert.equal(await page.locator("main").evaluate((element) => !!element.closest("[inert]")), true);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open menu");
+  assert.equal(await panel.evaluate(element => element.inert), true);
   assert.notEqual(await page.evaluate(() => document.body.style.overflow), "hidden");
 
   await toggle.click();
@@ -213,6 +216,53 @@ try {
       report.push({ route: "/raffle", viewport: size.name, ...info, pageErrors: errors });
       await page.close();
     }
+
+    // Check the sample form's guest presentation without sending an entry.
+    {
+      const route = "/raffle/preview/meowhe";
+      const { page, info, errors } = await visit(context, route, size);
+      assert.equal(info.title, "Meowhe Raffle Preview — Luminal Factory");
+      await page.route("**/*", (request) =>
+        ["GET", "HEAD", "OPTIONS"].includes(request.request().method()) ? request.continue() : request.abort());
+      assert.match(await page.locator('meta[name="robots"]').getAttribute("content"), /\bnoindex\b/);
+      await page.getByRole("heading", { level: 1, name: "Meowhe Archive" }).waitFor();
+      await page.locator('main img[alt*="Meowhe artisan keycap"]').evaluate(image => image.decode());
+      await capture(page, `raffle-preview-${size.name}`);
+
+      const sample = page.locator("#raffle-entry");
+      const toggle = sample.locator('button[aria-controls="raffle-entry-fields"]');
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+      await sample.getByRole("button", { name: "Participate", exact: true }).focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      const form = sample.locator("#raffle-entry-fields");
+      await form.getByLabel("Display name", { exact: true }).waitFor();
+      await page.keyboard.press("Tab");
+      assert.equal(await form.getByLabel("Display name", { exact: true }).evaluate(input => input === document.activeElement), true);
+      assert.equal(await form.getByLabel("Email", { exact: true }).inputValue(), "tester@example.invalid");
+      assert.equal(await form.getByRole("checkbox").isChecked(), false);
+      const clipped = await form.evaluate(element => {
+        const { left, right } = element.getBoundingClientRect();
+        return Array.from(element.querySelectorAll("input:not([type=hidden]), button"))
+          .some(control => {
+            const bounds = control.getBoundingClientRect();
+            return bounds.left < left - 1 || bounds.right > right + 1;
+          });
+      });
+      assert.equal(clipped, false, "Preview form controls must fit inside the mobile or desktop form");
+      await capture(page, `raffle-preview-form-${size.name}`);
+
+      await sample.getByRole("button", { name: "Hide entry form", exact: true }).click();
+      await form.waitFor({ state: "hidden" });
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+      await page.getByRole("link", { name: "Back to raffle releases", exact: true }).click();
+      await page.waitForURL("**/en/raffle");
+      await page.locator("#raffle-title").waitFor();
+      assert.deepEqual(errors, [], "Preview navigation must not throw client errors");
+      report.push({ route, viewport: size.name, previewFormChecked: true, ...info, pageErrors: errors });
+      await page.close();
+    }
+
     // Direct public Shop bookmarks (including product details) remain safe and reversible.
     {
       const { page, info, errors } = await visit(context, "/shop/meowhe-lolipop", size);
@@ -235,4 +285,4 @@ for (const entry of report) {
   process.stdout.write(JSON.stringify(entry) + "\n");
 }
 if (failed) process.exitCode = 1;
-else process.stdout.write("LUMINAL_VISUAL_SMOKE_PASS: 5 routes, 4 viewports, 28+ screenshots; CSS and responsive geometry checked.\n");
+else process.stdout.write(`LUMINAL_VISUAL_SMOKE_PASS: ${report.length} route/viewport checks; CSS and responsive geometry checked.\n`);

@@ -3,6 +3,7 @@ import { useTranslator } from "@/lib/i18n/client";
 
 
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import Link from "@/lib/i18n/link";
 import { useEffect, useRef, useState } from "react";
 import { publicNavigation } from "@/components/layout/navigation";
@@ -182,7 +183,7 @@ export function HomeArrivalHeader({ stage = "revealed", rafflePreview = false, s
             >
               <Link href={item.href} onClick={() => setMenuOpen(false)}>
                 <span>{tr(item.label)}</span>
-                <i aria-hidden="true">↗</i>
+                <ArrowUpRight size={16} className="shrink-0" aria-hidden="true" />
               </Link>
             </li>
           ))}
