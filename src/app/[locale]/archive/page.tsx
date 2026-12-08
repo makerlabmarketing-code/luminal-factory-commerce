@@ -3,6 +3,7 @@ import { languageAlternates } from "@/lib/i18n/locale";
 import { getTranslator, getLocale } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ArrowDownRight } from "lucide-react";
 import Link from "@/lib/i18n/link";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -32,7 +33,10 @@ export default async function ArchivePage() {
               <p className="eyebrow">{tr("Luminal archive")} / MEOWHE</p>
               <h1 id="archive-title">{locale === "vi" ? "Bộ sưu tập Meowhe" : "The Meowhe Archive"}</h1>
               <p>{locale === "vi" ? "Ba phối màu. Một nhân vật. Khám phá từng phiên bản." : "Three colorways. One character. Explore each colorway."}</p>
-              <Link className={styles.allRecords} href="#archive-records">{locale === "vi" ? "Xem các phối màu" : "View colorways"} <span aria-hidden="true">↘</span></Link>
+              <Link className={styles.allRecords} href="#archive-records">
+                {locale === "vi" ? "Xem các phối màu" : "View colorways"}
+                <ArrowDownRight size={14} className="shrink-0" aria-hidden="true" />
+              </Link>
             </div>
             <div className={styles.colorways} aria-label={locale === "vi" ? "Ba phối màu Meowhe trong kho lưu trữ" : "Three Meowhe colorways in the archive"}>
               {entries.slice(0, 3).map((entry, index) => (

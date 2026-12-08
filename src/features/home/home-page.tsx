@@ -2,6 +2,7 @@ import { localizePresentation } from "@/lib/i18n/presentation";
 
 import { getTranslator, getLocale } from "@/lib/i18n/server";
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import Link from "@/lib/i18n/link";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
@@ -122,7 +123,7 @@ export async function HomePage() {
                 <p className="featured-story">{content.featured.story}</p>
                 <div className="home-featured-links">
                   <StageInvitation locale={locale} />
-                  <Link className="text-link" href="/archive/meowhe-mono">{tr("View object record")}<span aria-hidden="true">↗</span></Link>
+                  <Link className="text-link" href="/archive/meowhe-mono">{tr("View object record")}<ArrowUpRight size={14} className="shrink-0" aria-hidden="true" /></Link>
                 </div>
               </div>
             </Container>
@@ -152,7 +153,7 @@ export async function HomePage() {
                 </Link>
               ))}
             </div>
-            <Link className="text-link archive-link" href="/raffle">{tr("Explore Raffles")}<span aria-hidden="true">↗</span></Link>
+            <Link className="text-link archive-link" href="/raffle">{tr("Explore Raffles")}<ArrowUpRight size={14} className="shrink-0" aria-hidden="true" /></Link>
           </Container>
         </section> : null}
 
@@ -166,7 +167,7 @@ export async function HomePage() {
             <Container className={photoStyles.galleryContainer}>
               <header className={photoStyles.photoCopy}>
                 <h2 id="gallery-title">{tr("Meowhe colorways")}</h2>
-                <Link className="text-link" href="/archive/meowhe-mono">{tr("View object record")}<span aria-hidden="true">↗</span></Link>
+                <Link className="text-link" href="/archive/meowhe-mono">{tr("View object record")}<ArrowUpRight size={14} className="shrink-0" aria-hidden="true" /></Link>
               </header>
               <HomeMotionGallery items={galleryPhotos} />
             </Container>
@@ -179,7 +180,7 @@ export async function HomePage() {
               <h2 id="revival-title">{tr("From Lazy Factory to Luminal Factory")}</h2>
               <p>{tr("Meowhe first appeared under the Lazy Factory name. Lolipop, Mictlán and Mono are three colorways from that chapter.")}</p>
               <p>{tr("At Luminal Factory, we still make artisan keycaps in small batches and finish each piece by hand.")}</p>
-              <Link className="text-link" href="/archive">{tr("Explore the Archive")}<span aria-hidden="true">↗</span></Link>
+              <Link className="text-link" href="/archive">{tr("Explore the Archive")}<ArrowUpRight size={14} className="shrink-0" aria-hidden="true" /></Link>
             </div>
             {revivalPhoto && (
               <figure className="brand-revival-figure">

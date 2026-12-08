@@ -127,6 +127,10 @@ try {
       await page.keyboard.press("Enter");
       await page.getByRole("heading", { level: 1, name: "Meowhe Mono" }).waitFor();
       assert.equal(await current.innerText(), "Mono");
+      const recordPhoto = page.locator("main article .archive-media img");
+      assert.equal(await recordPhoto.getAttribute("loading"), "eager", "The first-fold detail photo must load immediately");
+      assert.equal(await recordPhoto.getAttribute("fetchpriority"), "high");
+      await recordPhoto.evaluate((image) => image.decode());
       const recordLayout = await page.evaluate(() => {
         const title = document.querySelector("#archive-detail-title").getBoundingClientRect();
         const photo = document.querySelector("main article .archive-media").getBoundingClientRect();

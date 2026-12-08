@@ -27,7 +27,7 @@ export async function ArchiveDetail({ entry }: ArchiveDetailProps) {
 
       <div className={`archive-route-card ${styles.record}`}>
         <div className={styles.mediaColumn}>
-          <ArchiveMedia entry={entry} sizes="(max-width: 800px) calc(100vw - 2rem), 50vw" />
+          <ArchiveMedia entry={entry} sizes="(max-width: 800px) calc(100vw - 2rem), 50vw" aboveFold />
           {colorways.length > 1 && (
             <nav className={styles.colorways} aria-label={tr(entry.collection)}>
               <ul>
