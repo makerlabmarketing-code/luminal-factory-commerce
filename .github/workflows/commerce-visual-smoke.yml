@@ -47,6 +47,9 @@ jobs:
           ln -s "$RUNNER_TEMP/luminal-visual-tools/node_modules/playwright" node_modules/playwright
           "$RUNNER_TEMP/luminal-visual-tools/node_modules/.bin/playwright" install --with-deps chromium
 
+      - name: Check Raffle guest states with local fixtures
+        run: node scripts/qa/raffle-state-smoke.mjs
+
       - name: Verify Home loading on this commit
         run: |
           npm run build
@@ -58,9 +61,6 @@ jobs:
 
       - name: Guest route checks, Gallery interaction and visual evidence
         run: node scripts/qa/site-visual-smoke.mjs
-
-      - name: Check Raffle guest states with local fixtures
-        run: node scripts/qa/raffle-state-smoke.mjs
 
       - name: Upload QA screenshots
         if: always()
