@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-const { chromium } = await import(process.env.QA_PLAYWRIGHT_MODULE || "playwright");
+const { chromium } = await import(process.env.QA_PLAYWRIGHT_MODULE || "../../tools/design-qa/browser.mjs");
 const host = "127.0.0.1";
 const appUrl = "http://127.0.0.1:3147";
 const scratch = await mkdtemp(join(tmpdir(), "luminal-raffle-ui-"));

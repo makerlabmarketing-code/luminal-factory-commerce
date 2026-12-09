@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { chromium } from "../../tools/design-qa/browser.mjs";
+import { inspectAccessibility } from "../../tools/design-qa/accessibility.mjs";
 import { verifyHomeGallery } from "./home-gallery-smoke.mjs";
 
 const base = "https://luminalfactory.com/en";
@@ -78,6 +79,9 @@ try {
       const { page, info, errors } = await visit(context, "", size);
       await capture(page, `home-hero-${size.name}`);
       const gallery = await verifyHomeGallery(page);
+      const galleryAccessibility = gallery.galleryChecked
+        ? await inspectAccessibility(page, "[data-home-photo-handoff]")
+        : undefined;
       const making = page.locator('section[aria-labelledby="making-title"]');
       const rail = making.getByRole("group");
       const nextPanel = making.locator("[data-process-next]");
@@ -98,7 +102,7 @@ try {
         assert.equal(await nextPanel.evaluate((element) => element.inert), false);
       }
       await capture(page, `home-making-${size.name}`);
-      report.push({ route: "/", viewport: size.name, processPinned: pinned, gallery, ...info, pageErrors: errors });
+      report.push({ route: "/", viewport: size.name, processPinned: pinned, gallery, galleryAccessibility, ...info, pageErrors: errors });
       await page.close();
     }
 
@@ -213,7 +217,8 @@ try {
       assert.equal(await page.locator("#raffle-title").count(), 1, "Raffle discovery heading missing");
       assert.equal(await page.locator('nav a[href$="/shop"]').count(), 0, "Shop still shown in navigation");
       await capture(page, `raffle-${size.name}`);
-      report.push({ route: "/raffle", viewport: size.name, ...info, pageErrors: errors });
+      const discoveryAccessibility = await inspectAccessibility(page);
+      report.push({ route: "/raffle", viewport: size.name, discoveryAccessibility, ...info, pageErrors: errors });
       await page.close();
     }
 
@@ -251,6 +256,7 @@ try {
       });
       assert.equal(clipped, false, "Preview form controls must fit inside the mobile or desktop form");
       await capture(page, `raffle-preview-form-${size.name}`);
+      const formAccessibility = await inspectAccessibility(page, "#raffle-entry-fields");
 
       await sample.getByRole("button", { name: "Hide entry form", exact: true }).click();
       await form.waitFor({ state: "hidden" });
@@ -259,7 +265,7 @@ try {
       await page.waitForURL("**/en/raffle");
       await page.locator("#raffle-title").waitFor();
       assert.deepEqual(errors, [], "Preview navigation must not throw client errors");
-      report.push({ route, viewport: size.name, previewFormChecked: true, ...info, pageErrors: errors });
+      report.push({ route, viewport: size.name, previewFormChecked: true, formAccessibility, ...info, pageErrors: errors });
       await page.close();
     }
 

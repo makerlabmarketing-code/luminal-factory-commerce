@@ -266,3 +266,6 @@ Use the rim, light, and focus roles described in the design record. Keep the
 Made-at-Luminal reflection localized to its existing 2px masked edge. Preserve
 the focus indicator on the actual keyboard target and use semantic treatments
 for feedback and destructive states.
+
+Use the [Design QA guide](../../../../docs/qa/design-qa.md) for the pinned tools,
+browser evidence, and performance checks.

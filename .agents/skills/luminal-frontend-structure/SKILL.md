@@ -23,10 +23,10 @@ and approved page scope.
    - Raffle: visible release state, enabled or unavailable action, and its
      explanation. Use the repository's release fixtures to cover relevant states.
 3. **Cross-check and prioritize.** Use the [Commerce visual smoke](../../../scripts/qa/site-visual-smoke.mjs)
-   and its Home and Raffle checks for browser evidence. If an approved
-   Impeccable CLI is available, run `impeccable detect` on the changed component
-   path or public preview URL as a second opinion. Confirm findings in the
-   rendered state and resolve conflicts against the project design. Use
+   and its Home and Raffle axe reports. Use the locked tools in the
+   [Design QA guide](../../../docs/qa/design-qa.md) for Impeccable on source or a
+   public preview, DESIGN.md lint, and Lighthouse on public routes. Confirm
+   findings in the rendered state and resolve conflicts against the project design. Use
    [MotionSites](../motionsites-web-builder/SKILL.md) when a specific artistic or
    motion reference helps the approved change.
 4. **Compare and report.** Make the bounded fix in the existing components.

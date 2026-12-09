@@ -93,6 +93,8 @@ text link for quieter editorial destinations. Keep release labels, titles, media
 and actions grouped so a collector can read state before acting. Maintain
 component-level focus and feedback when a parent has a material highlight.
 
+Review changes against the existing [Design QA workflow](docs/qa/design-qa.md).
+
 ## Do's and Don'ts
 
 - Let one object or collection lead each scene.

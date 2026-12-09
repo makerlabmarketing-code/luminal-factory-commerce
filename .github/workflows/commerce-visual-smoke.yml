@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths:
       - ".github/workflows/commerce-visual-smoke.yml"
+      - "tools/design-qa/**"
       - "scripts/qa/site-visual-smoke.mjs"
       - "scripts/qa/home-entry-smoke.mjs"
       - "scripts/qa/home-gallery-smoke.mjs"
@@ -43,9 +44,8 @@ jobs:
       - name: Install project and pinned test-only browser
         run: |
           npm ci
-          npm install --prefix "$RUNNER_TEMP/luminal-visual-tools" --no-save playwright@1.65.1
-          ln -s "$RUNNER_TEMP/luminal-visual-tools/node_modules/playwright" node_modules/playwright
-          "$RUNNER_TEMP/luminal-visual-tools/node_modules/.bin/playwright" install --with-deps chromium
+          npm ci --prefix tools/design-qa --ignore-scripts --no-audit --no-fund
+          tools/design-qa/node_modules/.bin/playwright install --with-deps chromium
 
       - name: Check Raffle guest states with local fixtures
         run: node scripts/qa/raffle-state-smoke.mjs

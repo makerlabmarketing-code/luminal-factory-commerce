@@ -51,3 +51,6 @@ supabase/.temp/
 
 # Review-gated legacy recovery staging; inventory/report evidence is committed separately.
 assets/source/lazyfactory/recovered/
+
+# Generated Commerce browser QA evidence
+/artifacts/visual-smoke/
