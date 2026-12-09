@@ -65,7 +65,8 @@ test('homepage renders usable copy immediately and reveals the model from its fi
   assert.match(immersive, /onFirstFrame=\{onFirstFrame\}/);
   assert.match(immersive, /delay: 220 \+ index \* 100/);
   assert.match(home, /<h1 id="hero-title" data-hero-entrance>\{content.hero.title\}/);
-  assert.match(styles, /animation: staticHeroAppear 220ms/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.experience \{ display: none; \}/);
+  assert.match(home, /<picture className="home-hero-static-photo">\s*<source\s*media="\(max-width: 699px\), \(prefers-reduced-motion: reduce\)"/);
 });
 
 function mountDesktopMotion(scrollY = 0) {

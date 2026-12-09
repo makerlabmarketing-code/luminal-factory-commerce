@@ -1,5 +1,14 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-09 — MotionSites visual review and static Home hero
+
+The Commerce repository includes a Codex adaptation of MotionSites Web Builder
+2.0.0 and its MIT-licensed design references. The first review applied its
+single-subject composition to the static Home hero. Phones display the existing
+Lolipop photograph below the actions, and portrait tablets with reduced motion
+show the photograph beside the copy. The Home entry harness checks the photo,
+the viewport bounds, and the absence of the 3D renderer in these layouts.
+
 ## 2026-11-30 — Home loading regression harness
 
 The browser harness builds and tests the current commit on loopback. It holds

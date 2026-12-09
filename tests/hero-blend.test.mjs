@@ -14,5 +14,5 @@ test("Hero 3D stage blends into the section instead of rendering as a card", () 
   assert.match(blend, /mask-image:\s*radial-gradient/);
   assert.match(blend, /\.hero-object-vignette\s*\{[\s\S]*display:\s*none\s*!important/);
   assert.match(stage, /viewer\.style\.background = "transparent"/);
-  assert.doesNotMatch(blend, /border:\s*1px/);
+  assert.doesNotMatch(blend, /\.hero-object-stage(?:[\s.:][^{]*)?\{[^}]*border:\s*1px/);
 });

@@ -1,7 +1,7 @@
 import { localizePresentation } from "@/lib/i18n/presentation";
 
 import { getTranslator, getLocale } from "@/lib/i18n/server";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import Link from "@/lib/i18n/link";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -56,6 +56,15 @@ export async function HomePage() {
   ]);
   const immersive = !featuredRaffle;
   const galleryPhotos = media.gallery.slice(0, 6);
+  const staticHeroPhoto = immersive ? media.gallery.find((image) => image.id === "lolipop-garden") : undefined;
+  const staticHeroImage = staticHeroPhoto && getImageProps({
+    src: staticHeroPhoto.src,
+    alt: staticHeroPhoto.alt,
+    width: 1400,
+    height: 1400,
+    sizes: "(max-width: 699px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 34vw",
+    style: { objectPosition: staticHeroPhoto.objectPosition },
+  }).props;
   const processImageIds = ["lolipop-candy-stones", "mictlan-skull-study", "mictlan-keyboard", "mono-cookie-portrait"];
   const processSteps = content.process.map((step, index) => ({
     ...step,
@@ -92,9 +101,24 @@ export async function HomePage() {
             </div>
 
             <div className="home-hero-object-corridor relative min-w-0 lg:-mr-[min(7vw,7rem)] lg:pt-6">
-              {featuredRaffle ? (
-                <HeroObjectStage media={media.hero} presentation={heroPresentation} />
-              ) : null}
+              {featuredRaffle && <HeroObjectStage media={media.hero} presentation={heroPresentation} />}
+              {staticHeroImage && (
+                <picture className="home-hero-static-photo">
+                  <source
+                    media="(max-width: 699px), (prefers-reduced-motion: reduce)"
+                    srcSet={staticHeroImage.srcSet}
+                    sizes={staticHeroImage.sizes}
+                  />
+                  {/* Only the static layouts request the optimized product photo. */}
+                  <img
+                    src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+                    alt={staticHeroImage.alt}
+                    width={staticHeroImage.width}
+                    height={staticHeroImage.height}
+                    style={staticHeroImage.style}
+                  />
+                </picture>
+              )}
             </div>
 
             <p className="hero-scroll-note" aria-hidden="true">{tr("Scroll to follow the object")}<span>↓</span></p>

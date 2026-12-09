@@ -11,11 +11,12 @@ const cases = [
   { name: "tablet load", width: 768, height: 1024, outcome: "load" },
   { name: "3D error", width: 1440, outcome: "error" },
   { name: "stalled JavaScript", width: 1440, outcome: "stalled" },
-  { name: "mobile fallback", width: 390, touch: true, shutters: "static" },
-  { name: "reduced motion", width: 1440, reducedMotion: "reduce", shutters: "static" },
+  { name: "mobile fallback", width: 390, touch: true, shutters: "static", staticPhoto: true },
+  { name: "reduced-motion tablet", width: 768, height: 1024, touch: true, reducedMotion: "reduce", staticPhoto: true },
+  { name: "reduced motion", width: 1440, reducedMotion: "reduce", shutters: "static", staticPhoto: true },
 ];
 
-async function verifyEntry({ width, height = 900, outcome, reducedMotion = "no-preference", touch = false, shutters }) {
+async function verifyEntry({ width, height = 900, outcome, reducedMotion = "no-preference", touch = false, shutters, staticPhoto = false }) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion, hasTouch: touch, isMobile: touch });
   page.setDefaultTimeout(12_000);
   const pageErrors = [];
@@ -97,6 +98,20 @@ async function verifyEntry({ width, height = 900, outcome, reducedMotion = "no-p
     await control.waitFor();
     if (width >= 900) await brand.waitFor();
     await page.waitForFunction(() => document.querySelector("[data-home-logo-dock]")?.getBoundingClientRect().left < 60);
+
+    if (staticPhoto) {
+      const photo = page.locator(".home-hero-static-photo img");
+      await photo.waitFor();
+      await photo.evaluate((image) => image.decode());
+      const bounds = await photo.boundingBox();
+      assert.ok(bounds && bounds.y < height && bounds.x >= 0 && bounds.x + bounds.width <= width,
+        "The product photo must enter the first viewport inside its horizontal bounds");
+      assert.match(await photo.evaluate((image) => image.currentSrc), /lolipop-garden/);
+      assert.equal(await page.locator("model-viewer").count(), 0, "Still layouts must skip the 3D renderer");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0,
+        "The still hero must leave the page free of horizontal overflow");
+    }
+
     if (shutters) {
       await verifyShutters(page, shutters);
       console.log(`PASS Home shutters: ${shutters} (${width}px, motion ${reducedMotion}, touch ${touch})`);
