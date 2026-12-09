@@ -2,103 +2,11 @@
 
 ## Ownership
 
-This file is the authoritative owner of Luminal Factory visual direction, surface and accent direction, product presentation priority, motion vocabulary, motion budget, animation technology choices, 3D asset rules, pointer interaction, mobile behavior, reduced-motion behavior, and hard visual guardrails.
-
-Third-party UI recommendations and external references are advisory. Adapt them to this file, approved page scripts, and formal specifications.
-
-## Experience Direction
-
-Luminal Factory is a dark contemporary artisan gallery.
-
-The website should present collectible objects with atmosphere, depth, and restraint.
-
-The website must remain usable as commerce.
-
-## Core Visual Characteristics
-
-The visual experience should feel:
-
-- dark
-- editorial
-- physical
-- atmospheric
-- controlled
-- experimental
-- object-focused
-
-Avoid visual language associated with:
-
-- generic SaaS
-- gaming RGB
-- cyberpunk
-- excessive neon
-- template ecommerce
-- AI-generated gradient spam
-
-## Surface Direction
-
-Recommended dark surface hierarchy:
-
-- Primary background: #050505
-- Secondary background: #0A0A0A
-- Surface: #101010
-- Elevated surface: #161616
-
-Suggested low-contrast border:
-
-    rgba(255, 255, 255, 0.08)
-
-Suggested primary text:
-
-    #F2F2F0
-
-Suggested secondary text:
-
-    #9A9A96
-
-These are directional values.
-
-Promote finalized values into project design tokens.
-
-## Accent Direction
-
-Accent is material-driven.
-
-Preferred reflective colors:
-
-- Ice blue: #B9E9FF
-- Pale pink: #F3C9E8
-- Lavender: #C8C4FF
-- Diamond white: #EEF8FF
-
-Do not make every button bright blue or pink.
-
-Accent should primarily appear in:
-
-- reflection
-- refraction
-- selected states
-- light sweeps
-- 3D materials
-- intentional focus moments
-
-## Typography
-
-Typography is part of the composition.
-
-Use confident scale contrast.
-
-Large headings may function as spatial elements.
-
-Avoid repeating the common SaaS pattern of:
-
-- eyebrow
-- centered heading
-- centered paragraph
-- two buttons
-- three feature cards
-
-Editorial layouts may use asymmetry and deliberate offsets.
+This file owns storefront interaction, motion, responsive behavior, and
+accessibility acceptance. The repository [design record](../../../../DESIGN.md)
+owns the documented visual system and explains how the live tokens are used.
+Read both for storefront UI changes. Apply external references within the scope
+of the approved page script and the project's existing design.
 
 ## Product Priority
 
@@ -251,51 +159,40 @@ Use Model Viewer for:
 
 Do not use a WebGL scene for an effect achievable with CSS.
 
-## GetLayers Soda Reference
+## Home Hero and Gallery
 
-Soda is a technical motion reference.
+Assess the immersive and featured-Raffle branches separately. A featured release
+can lead the page. The immersive branch follows the existing hero, colorway
+bubbles, and six-photo gallery sequence.
 
-Study:
+- Keep the centered Meowhe silhouette clear of the hero title and actions.
+- On 3D-capable layouts, show the logo-only entry while the first model frame is
+  pending. Show the brand and menu after the logo docks. Check the ready,
+  stalled, and error paths so navigation remains available.
+- Keep the phone and reduced-motion hero usable with the static product
+  photograph. Match object placement and accessible actions to the breakpoint.
+- During the gallery handoff, move Meowhe toward center and face forward with
+  a short turn. The rising photos follow a shared path with stagger, grow
+  uniformly into the foreground, and cover the model before it leaves. Keep
+  the rear pass visually smaller and preserve image proportions.
+- Let the spiral climb off toward the opposing corner. Begin the staggered
+  gallery arrivals from the corners as the spiral tail clears the screen. Keep
+  the settled gallery centered with six photos and reachable preview controls.
+- Drive the motion from scroll progress for pause, reversal, and fast input.
+  Keep natural document scroll, preload the motion photos, and fall back to
+  the settled gallery when motion or media is unavailable.
 
-- central real 3D object
-- cursor-driven camera orbit
-- background and foreground depth layers
-- repeated GLB instances
-- pointer proximity interaction
-- GSAP state switching
-- texture swapping
+Use the existing [gallery motion calculation](../../../../src/features/home/home-gallery-motion.ts)
+and [Home browser checks](../../../../scripts/qa/home-gallery-smoke.mjs) to
+confirm the sequence. Keep a separate real-device check when assessing WebGL
+performance, touch behavior, or viewport changes on mobile.
 
-Luminal adaptation must be:
+## Release and Archive States
 
-- slower
-- heavier
-- darker
-- more magnetic
-- less playful
-- less elastic
-- more controlled
-
-Do not reproduce:
-
-- bubbles
-- fruit explosion
-- bright beverage palette
-- continuous energetic bounce
-
-## Home Hero Direction
-
-Current directional concept:
-
-1. Crystal Slice entry.
-2. Central hero object.
-3. Foreground and background crystal depth.
-4. Pointer-driven object tilt.
-5. Magnetic crystal drift.
-6. Scroll depth sequence.
-
-The exact Home script is not finalized.
-
-Do not implement this as a finished page before the Home page specification is approved.
+Show the published release state with a text label and the corresponding next
+action when one is available. Use the existing fixtures for loading and release
+variants. Preserve stable image space in Archive records and clear focus for
+gallery preview, colorway switching, and all public navigation.
 
 ## 3D Asset Rules
 
@@ -339,32 +236,13 @@ Do not use a glowing cursor trail across the entire site.
 
 rather than chaotic repulsion.
 
-## Mobile
+## Responsive and Accessible Interactions
 
-Desktop effects must not automatically be copied 1:1 to mobile.
-
-Mobile may use:
-
-- automatic object rotation
-- simplified 3D scenes
-- lower object counts
-- reduced scroll choreography
-- static visual fallback
-
-Commerce workflows must remain fully usable.
-
-## Reduced Motion
-
-Respect `prefers-reduced-motion`.
-
-Critical navigation and commerce must work without animation.
-
-Reduced motion may:
-
-- skip slice choreography
-- disable parallax
-- reduce 3D camera movement
-- replace scroll timelines with static transitions
+At phone, tablet portrait, and desktop sizes, preserve reading order, visible
+keyboard focus, and usable touch targets. Prevent document-level horizontal
+overflow. Keep controls operable when images or motion load late. Use
+`prefers-reduced-motion` to skip decorative motion while leaving navigation,
+product content, and commerce actions usable.
 
 ## Hard Guardrails
 
@@ -382,10 +260,9 @@ Do not introduce:
 - animated backgrounds without purpose
 - multiple competing hero effects
 
-## Owner-approved gold rim — 2026-10-07
+## Material and Focus
 
-The updated Luminal logo uses champagne-gold beveled edges around blue liquid resin. The owner requested this rim as the border language. Centralize its gold/highlight/shadow stops in global rim tokens; use a thin static gradient rim on main frames and subdued gold edges on controls/separators. Keep blue resin accents and accessible ice-blue focus outlines. Do not add continuous shine, clip interactive targets into the cube silhouette, or apply the full gold treatment to error/destructive states.
-
-### Owner refinement — 2026-10-07
-
-Moving reflections use the logo resin's cyan/blue, not the bronze/violet palette. Gold remains the static metal rim. Made-at-Luminal highlights stay localized and restrained (2px masked edge); do not draw an additional container-wide focus ring when a child control receives focus. Preserve each keyboard target's visible focus indicator.
+Use the rim, light, and focus roles described in the design record. Keep the
+Made-at-Luminal reflection localized to its existing 2px masked edge. Preserve
+the focus indicator on the actual keyboard target and use semantic treatments
+for feedback and destructive states.

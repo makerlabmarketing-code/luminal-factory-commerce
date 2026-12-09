@@ -34,7 +34,7 @@ These repository-local skills may be used after the Luminal authority files have
 
 - `.agents/skills/frontend-design/SKILL.md` for distinctive composition and typography critique;
 - `.agents/skills/design-taste-frontend/SKILL.md` for design read, anti-template direction, density, motion, material, and restraint review;
-- `.agents/skills/luminal-frontend-structure/SKILL.md` for spatial thesis, reading order, grouping, rhythm, responsive extremes, and bounded visual QA;
+- `.agents/skills/luminal-frontend-structure/SKILL.md` for evidence-based storefront UI review and selected responsive, motion, and accessibility checks;
 - `.agents/skills/motionsites-web-builder/SKILL.md` for a reference-led visual redesign with desktop and mobile before/after review;
 - `.agents/skills/vercel-react-best-practices/SKILL.md` for React/Next.js performance review.
 
@@ -76,9 +76,9 @@ Use it for application structure, route responsibility, server/client boundaries
 
 ### UI, motion, and 3D
 
-Read `references/ui-rules.md`.
+Read [DESIGN.md](../../../DESIGN.md) for visual tokens and component usage, and [UI and motion rules](references/ui-rules.md) for interaction, motion, 3D, responsive behavior, and accessibility.
 
-Use it for visual direction, motion vocabulary, motion budget, animation technology choices, 3D asset rules, pointer interaction, accessibility, responsive behavior, mobile strategy, and reduced-motion behavior.
+For an audit or visual redesign, follow the [storefront UI review](../luminal-frontend-structure/SKILL.md). Use MotionSites when the change needs a specific artistic or motion reference.
 
 ### Coding conventions
 

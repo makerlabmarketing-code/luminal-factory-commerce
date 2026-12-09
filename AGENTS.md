@@ -103,6 +103,8 @@ Do not present visual inference as confirmed implementation fact.
 
 ## UI and UX Design Intelligence
 
+Read [DESIGN.md](DESIGN.md) for the storefront visual system and the [UI and motion rules](.agents/skills/luminal-commerce/references/ui-rules.md) for interaction behavior. Route design reviews through the Luminal Commerce skill.
+
 For UI, UX, responsive design, accessibility, typography, color, layout, interaction, and design-system evaluation, consult:
 
     .codex/skills/ui-ux-pro-max/SKILL.md
