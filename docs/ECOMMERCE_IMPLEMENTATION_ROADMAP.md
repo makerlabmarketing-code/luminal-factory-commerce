@@ -1,5 +1,13 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-10 — Shared design tokens
+
+[DESIGN.md](../DESIGN.md) maps the radius and color roles for common controls,
+badges, cards, and editorial frames. Archive and Raffle use the same storefront
+roles. Design QA scans the storefront route, shared component, and feature
+directories. Apply these roles when implementing the Raffle state, Archive
+composition, and Home gallery proposals.
+
 ## 2026-12-09 — MotionSites visual review and static Home hero
 
 The Commerce repository includes a Codex adaptation of MotionSites Web Builder

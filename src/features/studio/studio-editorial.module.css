@@ -4,7 +4,7 @@
 .heading p, .story p, .cards p { color:var(--muted-foreground); line-height:1.7; }
 .story { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(1.5rem,4vw,4rem); align-items:center; }
 .story figure { margin:0; }
-.image { position:relative; aspect-ratio:4/3; overflow:hidden; border-radius:var(--radius-large); border:1px solid var(--border); }
+.image { position:relative; aspect-ratio:4/3; overflow:hidden; border-radius:var(--radius-feature); border:1px solid var(--border); }
 .image img { object-fit:cover; }
 .caption { font-size:.875rem; line-height:1.5; color:var(--muted-foreground); margin-top:.75rem; }
 .note { border-left:2px solid var(--border); padding-left:1rem; margin-top:1.5rem; }

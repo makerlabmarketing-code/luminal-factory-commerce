@@ -38,12 +38,12 @@
   gap: .4rem;
   padding: .4rem;
   border: 1px solid var(--border);
-  border-radius: .5rem;
+  border-radius: var(--radius-control);
   font-size: .8125rem;
   text-align: center;
   overflow-wrap: anywhere;
 }
-.colorway img { width: 2rem; height: 2rem; object-fit: cover; border-radius: .25rem; }
+.colorway img { width: 2rem; height: 2rem; object-fit: cover; border-radius: var(--radius-detail); }
 a.colorway:hover { background: rgb(255 255 255 / 7%); }
 a.colorway:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
 .colorway[aria-current="page"] { border-color: var(--ice); background: rgb(185 233 255 / 8%); }

@@ -236,6 +236,15 @@ Do not use a glowing cursor trail across the entire site.
 
 rather than chaotic repulsion.
 
+## Design System Review
+
+Use the color and radius roles in [DESIGN.md](../../../../DESIGN.md) before
+adding a local value. Check the same component across routes in default,
+hover, keyboard-focus, disabled, loading, empty, and error states where
+applicable. Compare type hierarchy, spacing, crop, and readable contrast on
+phone, tablet, and desktop. Keep product colorways and motion-specific masks
+as part of the approved art direction.
+
 ## Responsive and Accessible Interactions
 
 At phone, tablet portrait, and desktop sizes, preserve reading order, visible

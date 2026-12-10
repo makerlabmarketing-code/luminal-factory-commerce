@@ -7,15 +7,24 @@ colors:
   surface: "#0A0A0A"
   elevated: "#111111"
   primary: "#F2F2F0"
+  actionText: "#050505"
   textMuted: "#9A9A96"
+  outline: "#8B6D41"
+  outline-variant: "#C59B4E33"
+  focus: "#B9E9FF"
+  info: "#DCEFF7"
+  danger: "#FFD2D2"
 typography:
   body:
     fontFamily: "Helvetica Neue, Segoe UI, ui-sans-serif, system-ui, sans-serif"
   metadata:
     fontFamily: "SFMono-Regular, Consolas, ui-monospace, monospace"
 rounded:
-  small: "0.5rem"
-  large: "1.5rem"
+  detail: "0.25rem"
+  control: "0.5rem"
+  surface: "0.75rem"
+  feature: "1.5rem"
+  pill: "999px"
 spacing:
   pageInset: "1rem"
 components:
@@ -28,18 +37,35 @@ components:
     typography: "{typography.metadata}"
   materialFrame:
     backgroundColor: "{colors.surface}"
-    rounded: "{rounded.large}"
+    rounded: "{rounded.feature}"
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.surface}"
   elevatedSurface:
     backgroundColor: "{colors.elevated}"
     textColor: "{colors.primary}"
   primaryAction:
     backgroundColor: "{colors.primary}"
-    textColor: "{colors.canvas}"
-    rounded: "{rounded.small}"
+    textColor: "{colors.actionText}"
+    rounded: "{rounded.control}"
   secondaryAction:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.primary}"
-    rounded: "{rounded.small}"
+    rounded: "{rounded.control}"
+  field:
+    backgroundColor: "{colors.elevated}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.control}"
+  statusBadge:
+    rounded: "{rounded.pill}"
+  scrollCue:
+    textColor: "{colors.focus}"
+  informationMessage:
+    textColor: "{colors.info}"
+    rounded: "{rounded.control}"
+  errorMessage:
+    textColor: "{colors.danger}"
+    rounded: "{rounded.control}"
 ---
 
 ## Overview
@@ -57,10 +83,13 @@ CSS change when an approved visual value changes.
 ## Colors
 
 Use canvas, surface, and elevated tones to establish depth. The primary tone
-is both the foreground text and the fill of the main action. Keep product images
-true to their colorways. Use the existing champagne-gold rim tokens for still edges and
-`--resin-cyan-rgb` / `--resin-blue-rgb` for light in motion. Use `--ice` for a clear
-keyboard position and keep status colors distinguishable from brand accents.
+is both the foreground text and the fill of the main action. Use
+`--border` (`outline-variant`) for quiet dividers and `--control-border`
+(`outline`) for a field boundary.
+Use `--ice` for keyboard focus. Feed account and raffle feedback from the
+status roles and give each status a text label. Across Luminal, blue denotes
+information, green success, amber warning, and red errors. Keep colorways and
+the champagne-gold and resin accents for media, lighting, and brand surfaces.
 
 ## Typography
 
@@ -82,9 +111,17 @@ or subtle rim where a control or image frame benefits from separation.
 
 ## Shapes
 
-Use the small radius for controls and the large radius for major frames where the
-existing component calls for it. Keep silhouettes in the product artwork and
-preserve full rectangular hit areas for controls.
+| Role | CSS token | Use |
+| --- | --- | --- |
+| Detail | `--radius-detail` | Thumbnail in a control |
+| Control | `--radius-control` | Button, input, select, and colorway link |
+| Surface | `--radius-surface` | Card, panel, and inset media frame |
+| Feature | `--radius-feature` | Main editorial frame or featured media |
+| Pill | `--radius-pill` | Status badge and existing brand navigation capsules |
+
+Keep custom shapes for the logo, artwork and moving gallery masks. A
+thumb-size element inside a card can use the detail radius. Keep the radius on
+the component that draws or clips the surface so its corners match its border.
 
 ## Components
 

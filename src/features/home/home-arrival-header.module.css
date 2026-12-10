@@ -21,7 +21,7 @@
   top: 1rem;
   height: 3.5rem;
   border: 1px solid rgba(255, 255, 255, 0.075);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background:
     linear-gradient(90deg, rgba(238, 248, 255, 0.055), rgba(255, 255, 255, 0.025) 42%, rgba(243, 201, 232, 0.035)),
     rgba(5, 5, 5, 0.66);
@@ -121,7 +121,7 @@
   min-height: 2.75rem;
   padding: 0.72rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.075);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background:
     radial-gradient(circle at 32% 16%, rgba(185, 233, 255, 0.055), transparent 48%),
     rgba(11, 11, 12, 0.78);
@@ -172,7 +172,7 @@
 .menuButton span {
   width: 1.15rem;
   height: 1px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: currentColor;
   transition: transform 300ms cubic-bezier(.22, 1, .36, 1);
 }
@@ -278,7 +278,7 @@
   justify-content: space-between;
   padding: 1rem 1.3rem;
   border: 1px solid rgba(255, 255, 255, 0.085);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background:
     radial-gradient(circle at 28% 15%, rgba(185, 233, 255, 0.06), transparent 45%),
     rgba(10, 10, 11, 0.94);

@@ -98,7 +98,7 @@
   overflow: hidden;
   aspect-ratio: 3 / 2;
   background: #161416;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-control);
 }
 
 .image img { object-fit: cover; }

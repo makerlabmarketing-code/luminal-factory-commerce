@@ -35,7 +35,7 @@ trực tiếp từ repo. Cả ba dùng các lệnh QA bên dưới, độc lập
 ```bash
 npm ci --prefix tools/design-qa --ignore-scripts --no-audit --no-fund
 npm run lint --prefix tools/design-qa
-npm run detect --prefix tools/design-qa -- src/features/home
+npm run detect --prefix tools/design-qa -- src/app src/components src/features
 npm run lighthouse --prefix tools/design-qa
 ```
 
@@ -43,7 +43,9 @@ Lighthouse cần Chrome hoặc Chromium cài sẵn. Có thể đặt `CHROME_PAT
 binary trên máy chạy. Bộ đo chạy ba lượt mỗi URL cho Home, Archive và Raffle, chỉ lưu
 HTML, JSON và manifest vào `tools/design-qa/reports/lighthouse`. Workflow
 **Design QA** tự kiểm tra tài liệu và quét mẫu khi các đường dẫn liên quan thay
-đổi. Dùng **Run workflow** để đo Lighthouse và xem điểm giữa ba lượt ở phần
+đổi. Lượt quét bao phủ thư mục giao diện và in nhóm phát hiện vào Summary.
+Phân biệt giá trị chưa được ghi trong tài liệu với sai lệch đã thấy trên trang.
+Dùng **Run workflow** để đo Lighthouse và xem điểm giữa ba lượt ở phần
 Summary của GitHub Actions. Dùng cùng môi trường chạy để so sánh kết quả.
 
 Smoke Commerce quét axe sau khi gallery ổn định, ở trang khám phá Raffle và trong form preview đã mở. Kết quả nằm trong `artifacts/visual-smoke/report.json`.
