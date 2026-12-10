@@ -39,6 +39,8 @@ The primary skill is:
 
 For non-trivial work, read the skill and the smallest relevant set of reference files required for the task.
 
+When skill discovery is unavailable, open the relevant `SKILL.md` directly and follow its references from the original directory. See the [Design QA guide](docs/qa/design-qa.md) for entry points and shared commands.
+
 Do not load every reference document when the task only concerns one area.
 
 Relevant references include:
