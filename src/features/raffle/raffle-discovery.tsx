@@ -8,7 +8,6 @@ import { ShopMedia } from "@/features/shop/shop-media";
 import { meowheDiscoveryStory } from "@/components/discovery/meowhe-story";
 import { getCuratedArchiveEntries } from "@/features/archive/archive-content";
 import Image from "next/image";
-import { RaffleCountdownDemo } from "./raffle-countdown-demo";
 import { isRaffleEntryPresentationEnabled } from "./raffle-detail-service";
 import type { ShopPresentationEntry } from "@/features/shop/shop-content";
 
@@ -24,6 +23,7 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
 }>) {
   const tr = await getTranslator();
   const canEnter = isRaffleEntryPresentationEnabled();
+  const leadRelease = releases.state === "ready" ? releases.entries[0] : undefined;
   const formatDate = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh",
   });
@@ -36,7 +36,23 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
       <div className={`section-heading ${styles.heading}`}>
         <h1 id="raffle-title" className="luminal-masked-heading">{tr("Raffle releases")}</h1>
       </div>
-      <div className={styles.program}>
+      <div className={`${styles.program} ${styles.programDiscovery}`}>
+        <div className={styles.programStatus} data-raffle-release-status={releases.state}>
+          {leadRelease ? (
+            <>
+              <p className="status-badge">{tr(statusCopy[leadRelease.state])}</p>
+              <p className={styles.statusTitle}>{leadRelease.title}</p>
+              <a className="text-link" href="#announced-releases">{tr("Explore announced releases")}</a>
+            </>
+          ) : (
+            <>
+              <h2 className={styles.statusTitle}>{tr(releases.state === "empty" ? "No announced releases" : "Release information is unavailable")}</h2>
+              <p className={styles.statusDescription}>{tr(releases.state === "empty" ? "No raffle releases are announced yet. Explore the Meowhe archive in the meantime." : "Raffle release information is unavailable right now. You can still explore the Meowhe archive.")}</p>
+              {releases.state === "unavailable" && <a className="button-link" href={localeHref("/raffle", locale)}>{tr("Reload release information")}</a>}
+              <Link className="text-link" href="/archive">{tr("Explore Archive")}</Link>
+            </>
+          )}
+        </div>
         <div className={styles.programTitle}>
           <h2>{featuredMeowhe?.title ?? "Meowhe"}</h2>
         </div>
@@ -56,14 +72,14 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
         </div>
         <div className={styles.programCopy}>
           <p>{meowheDiscoveryStory(featuredMeowhe, locale, "raffle")}</p>
-          <RaffleCountdownDemo locale={locale} />
         </div>
       </div>
-      <div className={styles.programAfter}>
-        <h2>{locale === "vi" ? "Những đợt đã công bố" : "Announced releases"}</h2>
-      </div>
-      {releases.state === "ready" ? (
-        <ul className={styles.list}>
+      {leadRelease ? (
+        <section aria-labelledby="announced-releases">
+          <div className={styles.programAfter}>
+            <h2 id="announced-releases">{locale === "vi" ? "Những đợt đã công bố" : "Announced releases"}</h2>
+          </div>
+          <ul className={styles.list}>
           {releases.entries.map(release => (
             <li className={styles.card} key={release.slug} data-luminal-bento-card>
               {release.media && <RaffleCover key={release.media.src} src={release.media.src} alt={release.media.alt || release.title} className={styles.cover} />}
@@ -78,17 +94,12 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
               <Link className="button-link button-secondary" href={`/raffle/${release.slug}${release.state === "open" && canEnter ? "#raffle-entry" : ""}`} aria-label={`${tr(release.state === "open" && canEnter ? "Enter Raffle" : "View release")}: ${release.title}`}>{tr(release.state === "open" && canEnter ? "Enter Raffle" : "View release")}</Link>
             </li>
           ))}
-        </ul>
-      ) : (
-        <div className="contact-panel">
-          <h2>{tr(releases.state === "empty" ? "No announced releases" : "Release information is unavailable")}</h2>
-          <p>{tr(releases.state === "empty" ? "No raffle releases are announced yet. Explore the Meowhe archive in the meantime." : "Raffle release information is unavailable right now. You can still explore the Meowhe archive.")}</p>
-          {releases.state === "unavailable" && <a className="button-link button-secondary" href={localeHref("/raffle", locale)}>{tr("Reload release information")}</a>}
-        </div>
-      )}
-      <div className={`actions ${styles.navigation}`}>
-        <Link className="button-link button-secondary" href="/archive">{tr("Explore Archive")}</Link>
-      </div>
+          </ul>
+          <div className={`actions ${styles.navigation}`}>
+            <Link className="button-link button-secondary" href="/archive">{tr("Explore Archive")}</Link>
+          </div>
+        </section>
+      ) : null}
     </section>
   );
 }

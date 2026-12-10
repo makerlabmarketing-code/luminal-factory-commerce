@@ -23,7 +23,6 @@ function loadRaffleModule(filename, mocks = {}) {
     if (name === '@/features/archive/archive-content') return { getCuratedArchiveEntries: () => [] };
     if (name === 'next/image') return { default: ({ src, alt }) => React.createElement('img', { src, alt }), __esModule: true };
     if (name === './raffle-detail-service') return { isRaffleEntryPresentationEnabled: () => false };
-    if (name === './raffle-countdown-demo') return { RaffleCountdownDemo: ({ locale }) => React.createElement('aside', null, locale === 'vi' ? 'BẢN XEM THỬ · KHÔNG MỞ ĐĂNG KÝ' : 'PREVIEW · ENTRIES ARE NOT OPEN') };
     if (name === './raffle-window') return loadRaffleModule('raffle-window.ts');
     if (name === './raffle-shipping') return loadRaffleModule('raffle-shipping.ts');
     if (name === './raffle-entry-form') return {
@@ -45,13 +44,14 @@ const { RaffleDiscovery } = loadRaffleModule('raffle-discovery.tsx');
 const { RaffleDetailView } = loadRaffleModule('raffle-detail.tsx');
 const render = async (releases, featuredMeowhe) => renderToStaticMarkup(await RaffleDiscovery({ releases, featuredMeowhe, locale }));
 
-test('approved Meowhe photo comes before the story and demo without linking to paused Shop', async () => {
+test('verified release status precedes the approved Meowhe photo and story', async () => {
   locale = 'en';
   const html = await render({ state: 'empty', entries: [] }, {
     title: 'Meowhe Lolipop', href: '/shop/meowhe-lolipop',
     media: { type: 'image', productionApproved: true, src: '/meowhe.webp', alt: 'Meowhe photo' },
   });
-  assert.match(html, /<h2>Meowhe Lolipop<\/h2>.*<img[^>]+alt="Meowhe photo".*Meowhe story.*ENTRIES ARE NOT OPEN/);
+  assert.match(html, /data-raffle-release-status="empty".*No announced releases.*<h2>Meowhe Lolipop<\/h2>.*<img[^>]+alt="Meowhe photo".*Meowhe story/);
+  assert.doesNotMatch(html, /role="timer"|raffle-demo/);
   assert.doesNotMatch(html, /href="[^"]*\/shop\b/);
 });
 
@@ -67,7 +67,7 @@ test('both locales distinguish unavailable/disabled from verified empty and loca
       assert.ok(!html.includes(`href="/${locale}/shop"`));
       assert.doesNotMatch(html, /Show more|Xem thêm/);
       assert.match(html, /Meowhe story/);
-      assert.match(html, /KHÔNG MỞ ĐĂNG KÝ|ENTRIES ARE NOT OPEN/);
+      assert.doesNotMatch(html, /role="timer"|raffle-demo/);
       assert.doesNotMatch(html, /<form|type="submit"/);
     }
   }
@@ -78,7 +78,8 @@ test('published cards preserve source identity, escape content, show UTC+7 seman
     opensAt: state === 'cancelled' ? null : '2026-10-07T00:00:00Z', closesAt: state === 'cancelled' ? null : '2026-10-07T01:00:00Z' }));
   for (locale of ['en', 'vi']) {
     const html = await render({ state: 'ready', entries });
-    assert.equal((html.match(/<h2>/g) ?? []).length, 7);
+    assert.equal((html.match(/<h2\b/g) ?? []).length, 7);
+    assert.match(html, /data-raffle-release-status="ready".*href="#announced-releases".*id="announced-releases"/);
     assert.equal((html.match(/<time /g) ?? []).length, 8);
     assert.ok(html.includes('dateTime="2026-10-07T00:00:00Z"'));
     assert.ok(html.includes('Asia/Ho_Chi_Minh (UTC+7)'));

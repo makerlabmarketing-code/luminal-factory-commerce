@@ -1,5 +1,12 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-10 — Raffle release status
+
+The public Raffle page places the latest published status, empty state, or
+unavailable message before the editorial content. The retry link is available
+for temporary unavailability. The illustrative timer lives on the standalone
+preview. The browser fixture checks release statuses and public navigation.
+
 ## 2026-12-10 — Shared design tokens
 
 [DESIGN.md](../DESIGN.md) maps the radius and color roles for common controls,

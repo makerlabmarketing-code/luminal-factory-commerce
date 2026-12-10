@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { Container } from "@/components/ui/container";
+import { RaffleCountdownDemo } from "@/features/raffle/raffle-countdown-demo";
 import { RaffleEntryForm } from "@/features/raffle/raffle-entry-form";
 import { formatShippingUsd } from "@/features/raffle/raffle-shipping";
 import styles from "@/features/raffle/raffle-discovery.module.css";
@@ -53,6 +54,7 @@ export default async function MeowhePreviewPage({ params }: Readonly<{ params: P
                   <div><dt>Sample closing</dt><dd><time dateTime={schedule.closes}>{formatTime.format(new Date(schedule.closes))}</time></dd></div>
                   <div><dt>Time zone</dt><dd>Vietnam (UTC+7)</dd></div>
                 </dl>
+                <RaffleCountdownDemo locale="en" />
               </div>
             </div>
             <div id="raffle-entry" style={{ scrollMarginTop: "6rem" }}>

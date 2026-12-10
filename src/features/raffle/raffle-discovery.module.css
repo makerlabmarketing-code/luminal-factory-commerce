@@ -19,10 +19,30 @@
 .programVisual { grid-area: visual; align-self: center; min-width: 0; }
 .programCopy { grid-area: copy; max-width: 39rem; }
 .programCopy > p { margin: 0; max-width: 37rem; color: #c9c1bf; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.programDiscovery {
+  grid-template-areas: "status visual" "title visual" "copy visual";
+  min-height: 0;
+  border-radius: var(--radius-feature);
+}
+.programStatus {
+  grid-area: status;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem 1rem;
+  min-width: 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.programStatus p { margin: 0; }
+.statusDescription { width: 100%; color: var(--muted-foreground); line-height: 1.5; }
+.programStatus > :global(.text-link) { gap: .5rem; }
+.statusTitle { margin: 0; width: 100%; font-size: clamp(1.1rem, 2.1vw, 1.45rem); overflow-wrap: anywhere; }
 .programObject { width: min(100%, 23rem); margin-inline: auto; }
 .programMark { display: block; width: min(75%, 17rem); aspect-ratio: 1; margin-inline: auto; background: radial-gradient(ellipse at 50% 72%, rgba(255,210,144,.5), transparent 42%), linear-gradient(#d7ac76, #562c35); clip-path: polygon(50% 0, 100% 100%, 0 100%); opacity: .45; }
 .programAfter { margin: 0 0 2.5rem; }
 .programAfter h2 { margin: .7rem 0 0; color: #f2ede7; font-size: clamp(2.2rem, 4vw, 3.8rem); font-weight: 420; letter-spacing: -.05em; }
+.programAfter h2[id] { scroll-margin-top: 6rem; }
 .program::after { opacity: .2; }
 .archivePortrait { position: relative; width: min(100%, 23rem); aspect-ratio: 4 / 5; margin: auto; overflow: hidden; border: 1px solid rgba(219,170,113,.45); box-shadow: 0 0 6rem rgba(197,111,59,.18); }
 .archivePortrait span { position: absolute; bottom: 0; inset-inline: 0; padding: 1rem; background: linear-gradient(transparent, #09060c); color: #eddbca; font: .67rem var(--font-mono), monospace; text-transform: uppercase; }
@@ -44,6 +64,7 @@
     padding: clamp(1.25rem, 5vw, 2rem);
   }
   .programCopy { min-width: 0; max-width: 100%; }
+  .programDiscovery { grid-template-areas: "status" "title" "visual" "copy"; }
   .programTitle h2, .previewTitle { font-size: clamp(2.25rem, 9vw, 3.75rem); }
   .programCopy > p { white-space: normal; }
   .programMark { width: 8rem; }

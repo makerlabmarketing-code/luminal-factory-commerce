@@ -121,7 +121,11 @@ try {
       page.on("pageerror", error => errors.push(error.message));
       assert.ok((await page.goto(appUrl + "/en/raffle", { waitUntil: "domcontentloaded" }))?.ok());
       const main = page.getByRole("main");
-      await main.getByText(scenario.listText, { exact: true }).waitFor();
+      const status = main.locator('[data-raffle-release-status]');
+      await status.getByText(scenario.listText, { exact: true }).waitFor();
+      assert.equal(await main.getByRole('timer').count(), 0);
+      const statusBounds = await status.boundingBox();
+      assert.ok(statusBounds && statusBounds.y >= 0 && statusBounds.y < (page.viewportSize()?.height ?? 0), "Raffle status starts in the first viewport");
       assert.equal(await page.locator("form").count(), 0);
       await assertLayoutFits(page);
       if (scenario.release) {
