@@ -28,6 +28,11 @@ export async function ArchiveDetail({ entry }: ArchiveDetailProps) {
       <div className={`archive-route-card ${styles.record}`}>
         <div className={styles.mediaColumn}>
           <ArchiveMedia entry={entry} sizes="(max-width: 800px) calc(100vw - 2rem), 50vw" aboveFold />
+        </div>
+        <div className={styles.copy}>
+          <p className="eyebrow">{tr("Historical editorial record")}</p>
+          <h2>{tr("Object details")}</h2>
+          <p className={styles.story}>{tr(entry.story)}</p>
           {colorways.length > 1 && (
             <nav className={styles.colorways} aria-label={tr(entry.collection)}>
               <ul>
@@ -49,11 +54,6 @@ export async function ArchiveDetail({ entry }: ArchiveDetailProps) {
               </ul>
             </nav>
           )}
-        </div>
-        <div className={styles.copy}>
-          <p className="eyebrow">{tr("Historical editorial record")}</p>
-          <h2>{tr("Object details")}</h2>
-          <p className={styles.story}>{tr(entry.story)}</p>
           <dl className={styles.facts}>
             {entry.facts.map((fact) => (
               <div key={fact.label}><dt>{tr(fact.label)}</dt><dd>{tr(fact.value)}</dd></div>

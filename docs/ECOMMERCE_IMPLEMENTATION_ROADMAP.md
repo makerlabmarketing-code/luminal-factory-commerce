@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-10 — Archive colorway selection
+
+Archive records place the colorway selector beside the object story and above
+the facts, so the next colorway is available without scrolling past a full
+portrait on desktop. Mobile reads the object photograph before the story.
+
 ## 2026-12-10 — Raffle release status
 
 The public Raffle page places the latest published status, empty state, or
