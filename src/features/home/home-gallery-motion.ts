@@ -8,12 +8,12 @@ const flightDuration = 0.40;
 const scrollDistanceRatio = 2.25;
 const extraArrivalScroll = 0.45;
 const extraSpiralScroll = 0.42;
-const arrivalDelays = [0, 0.026, 0.063, 0.098, 0.137, 0.184] as const;
+const arrivalDelays = [0, 0.021, 0.065, 0.107, 0.151, 0.198] as const;
 const arrivalDuration = 0.138;
 
 export const galleryEntryViewportRatio = 0.88;
 export const galleryCoverProgress = entryProgress + flightDuration * ((Math.PI - angleStart) / angleTravel);
-export const galleryArrivalProgress = 0.662;
+export const galleryArrivalProgress = 0.648;
 export const galleryStripEndProgress = 0.742;
 export const gallerySettleProgress = 0.99;
 
@@ -93,11 +93,15 @@ export function getGalleryHeroPose(progress: number, meetAngle: number) {
   return { travel, yaw: mix(meetAngle, 0, travel), visible: progress < galleryCoverProgress };
 }
 
-export function getGalleryCaptionMotion(progress: number) {
+export function getGallerySpiralCaption(progress: number) {
   return {
-    opacity: ease(0.16, 0.30, progress) * (1 - ease(0.595, 0.704, progress)),
-    offsetVw: mix(22, 0, ease(0.16, 0.63, progress)),
+    opacity: ease(0.16, 0.30, progress) * (1 - ease(0.48, 0.58, progress)),
+    offsetVw: mix(22, 0, ease(0.16, 0.53, progress)),
   };
+}
+
+export function getGalleryCaptionOpacity(progress: number) {
+  return ease(0.58, 0.63, progress) * (1 - ease(0.65, 0.725, progress));
 }
 
 export function getGalleryCoverWidth(width: number, height: number) {

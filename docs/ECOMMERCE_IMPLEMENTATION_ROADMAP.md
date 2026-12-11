@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-11 — Home gallery handoff
+
+The first two gallery images start arriving while the spiral tail is visible.
+A stationary caption fades during the handoff. Scroll still drives both phases
+and reduced motion opens the six-photo grid directly.
+
 ## 2026-12-10 — Archive colorway selection
 
 Archive records place the colorway selector beside the object story and above

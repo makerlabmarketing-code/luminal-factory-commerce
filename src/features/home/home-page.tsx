@@ -184,9 +184,12 @@ export async function HomePage() {
         {galleryPhotos.length ? (
           <section className={photoStyles.photoChapter} aria-labelledby="gallery-title" data-home-3d-section="gallery" data-home-photo-handoff>
             <span className={photoStyles.galleryViewport} data-home-gallery-viewport aria-hidden="true" />
-            <div className={photoStyles.galleryCaption} data-home-gallery-caption aria-hidden="true">
+            <div className={photoStyles.spiralCaption} data-home-spiral-caption aria-hidden="true">
               <span>{tr("Form")}</span>
               <span>{tr("Finish")}</span>
+            </div>
+            <div className={photoStyles.galleryCaption} data-home-gallery-caption aria-hidden="true">
+              <span>{tr("Explore Lolipop, Mictlán and Mono.")}</span>
             </div>
             <Container className={photoStyles.galleryContainer}>
               <header className={photoStyles.photoCopy}>

@@ -37,6 +37,37 @@ export async function verifyHomeGallery(page) {
     const settledOffset = getGalleryArrivalPadding(1, 1) + 0.15;
     assert.equal(await heading.isVisible(), false, "The title stays hidden during the spiral");
     const arrivalInset = getGalleryArrivalPadding(1, 1);
+    const scrollToProgress = async (progress) => {
+      await scrollToChapterOffset(arrivalInset - 0.14 + getGallerySettleOffset(progress, 1));
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    };
+    const handoff = () => chapter.evaluate(section => {
+      const caption = section.querySelector("[data-home-gallery-caption] span");
+      const rect = caption.getBoundingClientRect();
+      return {
+        captionY: rect.y,
+        captionOpacity: Number(getComputedStyle(caption.parentElement).opacity),
+        incoming: [...section.querySelectorAll("[data-home-gallery-card]")].filter(tile => {
+          const bounds = tile.getBoundingClientRect();
+          return Number(getComputedStyle(tile).opacity) > 0
+            && bounds.bottom > 0 && bounds.top < innerHeight && bounds.right > 0 && bounds.left < innerWidth;
+        }).length,
+        tailVisible: Boolean(section.querySelector("[data-home-gallery-ribbon]:last-child > :not([hidden])")),
+      };
+    });
+    await scrollToProgress(0.64);
+    const beforeArrival = await handoff();
+    assert.equal(beforeArrival.captionOpacity, 1);
+    await scrollToProgress(0.699);
+    const overlap = await handoff();
+    assert.ok(overlap.incoming >= 2 && overlap.tailVisible, "Two photos enter before the spiral tail leaves");
+    assert.ok(overlap.captionOpacity > 0 && overlap.captionOpacity < beforeArrival.captionOpacity);
+    assert.ok(Math.abs(overlap.captionY - beforeArrival.captionY) < 2, "The handoff caption stays in place");
+    await scrollToProgress(0.731);
+    assert.equal((await handoff()).captionOpacity, 0, "The caption clears before the gallery settles");
+    await scrollToProgress(0.699);
+    assert.deepEqual(await handoff(), overlap, "Reverse scrolling restores the same overlap");
+
     const lateArrivalOffset = arrivalInset + getGallerySettleOffset(0.94, 1);
     await scrollToChapterOffset(arrivalInset + getGallerySettleOffset(0.87, 1));
     await heading.waitFor({ state: "visible" });

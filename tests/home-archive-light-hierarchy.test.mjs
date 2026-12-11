@@ -101,6 +101,7 @@ test("The curved photos separate front and rear depth before the inset gallery s
     assert.ok(exit.some(([, y]) => y <= height * 0.08));
     assert.ok(bounds(at(0.725, 5)).every(([, y]) => y < 0));
     assert.ok(getGalleryArrival(0.699, 0) > 0.30);
+    assert.ok(getGalleryArrival(0.699, 1) > 0.30);
     assert.ok(exit.some(([, y]) => y > 0), "the last spiral card remains visible when the first gallery card enters");
     assert.equal(getGalleryArrival(galleryArrivalProgress, 0), 0);
     assert.ok(getGalleryArrival(galleryArrivalProgress + 0.04, 0) > getGalleryArrival(galleryArrivalProgress + 0.04, 1));
@@ -148,7 +149,7 @@ test("Gallery tiles enter in reading order from their own viewport edges", async
 });
 
 test("The extended spiral overlaps the staggered gallery arrival", async () => {
-  const { galleryArrivalProgress, galleryCoverProgress, gallerySettleProgress, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionMotion, getGalleryArrivalPadding, galleryStripEndProgress } = await import("../src/features/home/home-gallery-motion.ts");
+  const { galleryArrivalProgress, galleryCoverProgress, gallerySettleProgress, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionOpacity, getGalleryArrivalPadding, galleryStripEndProgress } = await import("../src/features/home/home-gallery-motion.ts");
   const viewport = 900;
   const entry = 0.88 * viewport;
   const topAtCover = entry - 2.25 * galleryCoverProgress * viewport;
@@ -160,12 +161,11 @@ test("The extended spiral overlaps the staggered gallery arrival", async () => {
   for (const top of [(newTop + topAtStripEnd) / 2, topAtStripEnd + 130]) {
     assert.ok(Math.abs(getGallerySettleOffset(getGalleryProgress(top, viewport), viewport) - (newTop - top)) < 0.00001);
   }
-  assert.equal(getGalleryCaptionMotion(0).opacity, 0);
-  assert.ok(getGalleryCaptionMotion(0.30).offsetVw > getGalleryCaptionMotion(0.55).offsetVw);
-  assert.equal(getGalleryCaptionMotion(galleryArrivalProgress).offsetVw, 0);
-  assert.ok(getGalleryCaptionMotion(galleryArrivalProgress).opacity < 1);
-  assert.equal(getGalleryCaptionMotion(0.705).opacity, 0);
-  assert.equal(getGalleryCaptionMotion(gallerySettleProgress).opacity, 0);
+  assert.equal(getGalleryCaptionOpacity(0), 0);
+  assert.equal(getGalleryCaptionOpacity(galleryArrivalProgress), 1);
+  assert.ok(getGalleryCaptionOpacity(0.69) < getGalleryCaptionOpacity(0.67));
+  assert.equal(getGalleryCaptionOpacity(0.725), 0);
+  assert.equal(getGalleryCaptionOpacity(gallerySettleProgress), 0);
   assert.ok(Math.abs(newTop + getGalleryArrivalPadding(viewport, 660) + 330 - viewport / 2) < 0.00001);
   assert.ok(newTop + getGalleryArrivalPadding(viewport, 1100) >= 87);
 });

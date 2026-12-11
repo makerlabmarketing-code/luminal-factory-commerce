@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { HomeGalleryMedia } from "@/content/homepage-media";
 import { useTranslator } from "@/lib/i18n/client";
-import { getGalleryArrival, getGalleryArrivalPadding, getGalleryArrivalOffset, getGalleryHeroPose, getGalleryPanelTransform, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionMotion, getGalleryStripPanel, galleryEntryViewportRatio, gallerySettleProgress, galleryStripEndProgress } from "./home-gallery-motion";
+import { getGalleryArrival, getGalleryArrivalPadding, getGalleryArrivalOffset, getGalleryHeroPose, getGalleryPanelTransform, getGalleryProgress, getGallerySettleOffset, getGalleryCaptionOpacity, getGallerySpiralCaption, getGalleryStripPanel, galleryEntryViewportRatio, gallerySettleProgress, galleryStripEndProgress } from "./home-gallery-motion";
 import styles from "./home-motion-gallery.module.css";
 
 const maxSlices = 7;
@@ -32,6 +32,7 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
     const poster = posterRef.current;
     const heading = chapter.querySelector<HTMLElement>("#gallery-title")?.closest("header");
     const caption = chapter.querySelector<HTMLElement>("[data-home-gallery-caption]");
+    const spiralCaption = chapter.querySelector<HTMLElement>("[data-home-spiral-caption]");
     const model = document.querySelector<HTMLElement>("[data-home-immersive-model] [data-hero-mode]");
     const viewport = chapter.querySelector<HTMLElement>("[data-home-gallery-viewport]");
     const images = Array.from(grid.querySelectorAll("img"));
@@ -61,8 +62,9 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
       if (poster) poster.style.opacity = "0";
       if (caption) {
         caption.style.removeProperty("opacity");
-        caption.style.removeProperty("--caption-offset");
       }
+      spiralCaption?.style.removeProperty("opacity");
+      spiralCaption?.style.removeProperty("--caption-offset");
       if (grid) {
         grid.inert = false;
         delete grid.dataset.moving;
@@ -103,10 +105,13 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         // Match the landed top row in viewport space until the gallery returns to normal flow.
         heading.style.setProperty("--gallery-heading-offset", `${settleOffset}px`);
       }
+      if (spiralCaption) {
+        const { opacity, offsetVw } = getGallerySpiralCaption(progress);
+        spiralCaption.style.opacity = String(opacity);
+        spiralCaption.style.setProperty("--caption-offset", `${offsetVw}vw`);
+      }
       if (caption) {
-        const { opacity, offsetVw } = getGalleryCaptionMotion(progress);
-        caption.style.opacity = String(opacity);
-        caption.style.setProperty("--caption-offset", `${offsetVw}vw`);
+        caption.style.opacity = String(getGalleryCaptionOpacity(progress));
       }
 
       grid.inert = moving;
