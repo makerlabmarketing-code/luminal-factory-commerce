@@ -18,7 +18,10 @@ export async function ArchiveDetail({ entry }: ArchiveDetailProps) {
   return (
     <article aria-labelledby="archive-detail-title">
       <div className={styles.heading}>
-        <p className="eyebrow">{tr("Studio archive")}{entry.year ? ` · ${entry.year}` : ""}</p>
+        <div className={styles.headingMeta}>
+          <p className="eyebrow">{tr("Studio archive")}{entry.year ? ` · ${entry.year}` : ""}</p>
+          <Link className={styles.back} href="/archive#archive-records">{tr("← Quay lại Archive")}</Link>
+        </div>
         <div>
           <h1 className={styles.title} id="archive-detail-title">{entry.title}</h1>
           <p className={styles.collection}>{tr(entry.collection)}</p>
@@ -26,34 +29,34 @@ export async function ArchiveDetail({ entry }: ArchiveDetailProps) {
       </div>
 
       <div className={`archive-route-card ${styles.record}`}>
+        {colorways.length > 1 && (
+          <nav className={styles.colorways} aria-label={tr(entry.collection)}>
+            <ul>
+              {colorways.map((record) => {
+                const content = (
+                  <>
+                    <Image src={record.media.src} width={40} height={40} alt="" style={{ objectPosition: record.media.objectPosition }} />
+                    <span>{record.media.label}</span>
+                  </>
+                );
+                return (
+                  <li key={record.id}>
+                    {record.id === entry.id
+                      ? <span className={styles.colorway} aria-current="page">{content}</span>
+                      : <Link className={styles.colorway} href={record.href}>{content}</Link>}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
         <div className={styles.mediaColumn}>
-          <ArchiveMedia entry={entry} sizes="(max-width: 800px) calc(100vw - 2rem), 50vw" aboveFold />
+          <ArchiveMedia entry={entry} sizes="(max-width: 600px) calc(100vw - 2rem), 544px" aboveFold fit="contain" />
         </div>
         <div className={styles.copy}>
           <p className="eyebrow">{tr("Historical editorial record")}</p>
           <h2>{tr("Object details")}</h2>
           <p className={styles.story}>{tr(entry.story)}</p>
-          {colorways.length > 1 && (
-            <nav className={styles.colorways} aria-label={tr(entry.collection)}>
-              <ul>
-                {colorways.map((record) => {
-                  const content = (
-                    <>
-                      <Image src={record.media.src} width={40} height={40} alt="" style={{ objectPosition: record.media.objectPosition }} />
-                      <span>{record.media.label}</span>
-                    </>
-                  );
-                  return (
-                    <li key={record.id}>
-                      {record.id === entry.id
-                        ? <span className={styles.colorway} aria-current="page">{content}</span>
-                        : <Link className={styles.colorway} href={record.href}>{content}</Link>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          )}
           <dl className={styles.facts}>
             {entry.facts.map((fact) => (
               <div key={fact.label}><dt>{tr(fact.label)}</dt><dd>{tr(fact.value)}</dd></div>
@@ -73,7 +76,6 @@ export async function ArchiveDetail({ entry }: ArchiveDetailProps) {
           ))}
         </ul>
       </section>
-      <p><Link className={styles.back} href="/archive#archive-records">{tr("← Quay lại Archive")}</Link></p>
     </article>
   );
 }

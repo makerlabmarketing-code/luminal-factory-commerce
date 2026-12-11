@@ -1,9 +1,15 @@
-.page { padding-block: clamp(1.5rem, 3.2vw, 3.5rem) clamp(3rem, 6vw, 6rem); }
+.page { padding-block: clamp(.75rem, 1.5vw, 1.5rem) clamp(3rem, 6vw, 6rem); }
 .heading { margin-bottom: clamp(1.25rem, 2.25vw, 2rem); }
+.headingMeta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; }
 .collection { color: var(--muted-foreground); line-height: 1.5; }
 .title { font-size:clamp(2.25rem,6vw,4.5rem); line-height:1.08; margin:.5rem 0; letter-spacing:-.04em; }
-.record { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto; }
-.copy { padding:clamp(1.25rem,4vw,3rem); align-self:start; min-width:0; }
+.record {
+  --record-inset: clamp(1rem, 2.5vw, 2.5rem);
+  display: grid;
+  grid-template-columns: min(50%, 34rem, 60svh) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+.copy { grid-column: 2; padding: 1.25rem var(--record-inset) var(--record-inset); min-width: 0; }
 .copy h2 { margin:.75rem 0 1rem; font-size:clamp(1.5rem,2.5vw,2rem); font-weight:430; letter-spacing:-.025em; }
 .story { max-width:45ch; margin:0; color:var(--muted-foreground); line-height:1.7; }
 .facts { margin:1.5rem 0 0; }
@@ -14,15 +20,23 @@
 .history h2 { margin:0; font-size:clamp(1.125rem,2vw,1.5rem); font-weight:430; line-height:1.4; }
 .history ul { list-style:none; margin:0; padding:0; color:var(--muted-foreground); line-height:1.7; }
 .history li + li { margin-top:.75rem; }
-.back { display:inline-flex; align-items:center; min-height:44px; }
-@media (max-width:800px) { .record { grid-template-columns:1fr; } }
+.back { display:inline-flex; align-items:center; min-height:44px; font-size:.875rem; color:var(--muted-foreground); }
+.back:hover { color:var(--foreground); }
 @media (max-width:600px) { .history { grid-template-columns:1fr; gap:.75rem; } .facts > div { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); } }
 
-.mediaColumn { min-width: 0; align-self: start; }
-.colorways { margin-top: 1.5rem; max-width: 28rem; }
+.mediaColumn { grid-column: 1; grid-row: 1 / 3; min-width: 0; align-self: start; }
+.mediaColumn > div { aspect-ratio: 1; }
+.colorways { grid-column: 2; max-width: 34rem; padding: var(--record-inset) var(--record-inset) 0; }
+
+@media (max-width:800px) {
+  .record { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .mediaColumn, .colorways, .copy { grid-column: 1; grid-row: auto; }
+  .mediaColumn { width: min(100%, 34rem, 66svh); margin-inline: auto; }
+  .colorways { width: 100%; max-width: none; padding: .75rem var(--record-inset); }
+}
 .colorways ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
   gap: .375rem;
   list-style: none;
   padding: 0;

@@ -140,17 +140,26 @@ try {
       await recordPhoto.evaluate((image) => image.decode());
       const recordLayout = await page.evaluate(() => {
         const title = document.querySelector("#archive-detail-title").getBoundingClientRect();
-        const photo = document.querySelector("main article .archive-media").getBoundingClientRect();
-        const details = [...document.querySelectorAll("main article h2")]
-          .find(heading => heading.textContent === "Object details").getBoundingClientRect();
-        return { titleTop: title.top + scrollY, photoTop: photo.top + scrollY,
-          detailsOffset: details.top - photo.top, overflow: document.documentElement.scrollWidth - innerWidth };
+        const photo = document.querySelector("main article .archive-media img");
+        const bounds = photo.getBoundingClientRect();
+        const navigation = document.querySelector('nav[aria-label="Meowhe colorways"]').getBoundingClientRect();
+        return {
+          titleTop: title.top + scrollY,
+          photoBottom: bounds.bottom + scrollY,
+          square: Math.abs(bounds.height - bounds.width) <= 1,
+          fit: getComputedStyle(photo).objectFit,
+          navigationBeforePhoto: navigation.bottom <= bounds.top,
+          navigationBesidePhoto: navigation.left >= bounds.right,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+        };
       });
-      assert.ok(recordLayout.overflow <= 5, `Archive record overflowed by ${recordLayout.overflow}px`);
-      assert.ok(recordLayout.titleTop >= 90 && recordLayout.titleTop <= 200 && recordLayout.photoTop <= 335,
-        `Archive record starts too low: ${JSON.stringify(recordLayout)}`);
-      if (size.width > 800) assert.ok(recordLayout.detailsOffset <= 105,
-        `Object details should start near the top of the photograph: ${recordLayout.detailsOffset}px`);
+      assert.ok(recordLayout.overflow <= 5);
+      assert.ok(recordLayout.titleTop >= 90 && recordLayout.titleTop <= 220);
+      assert.equal(recordLayout.fit, "contain");
+      assert.ok(recordLayout.square && recordLayout.photoBottom <= size.height,
+        `The original photo should fit in the first viewport: ${JSON.stringify(recordLayout)}`);
+      assert.ok(size.width <= 800 ? recordLayout.navigationBeforePhoto : recordLayout.navigationBesidePhoto,
+        "The colorway switcher should be visible near the title");
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await capture(page, `archive-record-first-fold-${size.name}`);
       await switcher.scrollIntoViewIfNeeded();

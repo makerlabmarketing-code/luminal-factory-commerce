@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-11 — Archive first-fold framing
+
+Meowhe detail records show the complete original square photograph in a
+viewport-bounded frame. Colorways sit above the photo on narrow screens and
+beside it on desktop. The return link is visible alongside the Archive label.
+
 ## 2026-12-11 — Home gallery handoff
 
 The first two gallery images start arriving while the spiral tail is visible.
