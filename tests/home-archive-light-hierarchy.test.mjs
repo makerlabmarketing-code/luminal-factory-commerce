@@ -161,11 +161,16 @@ test("The extended spiral overlaps the staggered gallery arrival", async () => {
   for (const top of [(newTop + topAtStripEnd) / 2, topAtStripEnd + 130]) {
     assert.ok(Math.abs(getGallerySettleOffset(getGalleryProgress(top, viewport), viewport) - (newTop - top)) < 0.00001);
   }
-  assert.equal(getGalleryCaptionOpacity(0), 0);
-  assert.equal(getGalleryCaptionOpacity(galleryArrivalProgress), 1);
-  assert.ok(getGalleryCaptionOpacity(0.69) < getGalleryCaptionOpacity(0.67));
-  assert.equal(getGalleryCaptionOpacity(0.725), 0);
-  assert.equal(getGalleryCaptionOpacity(gallerySettleProgress), 0);
+  for (const lastInFirstRow of [1, 2]) {
+    const opacityAt = (progress) => getGalleryCaptionOpacity(progress, lastInFirstRow);
+    assert.equal(opacityAt(0), 0);
+    assert.equal(opacityAt(galleryArrivalProgress), 1);
+    assert.equal(opacityAt(0.699), 1);
+    assert.ok(opacityAt(0.765) > 0 && opacityAt(0.765) < 1);
+    assert.equal(opacityAt(0.86), 0);
+    assert.equal(opacityAt(gallerySettleProgress), 0);
+  }
+  assert.ok(getGalleryCaptionOpacity(0.765, 1) < getGalleryCaptionOpacity(0.765, 2));
   assert.ok(Math.abs(newTop + getGalleryArrivalPadding(viewport, 660) + 330 - viewport / 2) < 0.00001);
   assert.ok(newTop + getGalleryArrivalPadding(viewport, 1100) >= 87);
 });

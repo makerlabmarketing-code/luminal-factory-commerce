@@ -100,8 +100,9 @@ export function getGallerySpiralCaption(progress: number) {
   };
 }
 
-export function getGalleryCaptionOpacity(progress: number) {
-  return ease(0.58, 0.63, progress) * (1 - ease(0.65, 0.725, progress));
+export function getGalleryCaptionOpacity(progress: number, lastInFirstRow: number) {
+  const rowArrival = getGalleryArrival(progress, lastInFirstRow);
+  return ease(0.58, 0.63, progress) * (1 - ease(0.42, 1, rowArrival));
 }
 
 export function getGalleryCoverWidth(width: number, height: number) {

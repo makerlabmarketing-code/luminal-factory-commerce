@@ -111,7 +111,7 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         spiralCaption.style.setProperty("--caption-offset", `${offsetVw}vw`);
       }
       if (caption) {
-        caption.style.opacity = String(getGalleryCaptionOpacity(progress));
+        caption.style.opacity = String(getGalleryCaptionOpacity(progress, lastInFirstRow));
       }
 
       grid.inert = moving;

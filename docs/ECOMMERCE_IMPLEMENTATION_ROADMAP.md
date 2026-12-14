@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-14 — Gallery caption handoff
+
+The stationary caption stays readable during the spiral-to-gallery overlap.
+It fades with the last photo in the first row and clears when that row
+settles on both two-column and three-column layouts.
+
 ## 2026-12-14 — Shorter process-to-Raffle transition
 
 The four process cards retain their scroll distance. The move into the collector

@@ -61,10 +61,14 @@ export async function verifyHomeGallery(page) {
     await scrollToProgress(0.699);
     const overlap = await handoff();
     assert.ok(overlap.incoming >= 2 && overlap.tailVisible, "Two photos enter before the spiral tail leaves");
-    assert.ok(overlap.captionOpacity > 0 && overlap.captionOpacity < beforeArrival.captionOpacity);
+    assert.equal(overlap.captionOpacity, beforeArrival.captionOpacity, "The caption stays readable while the tail and the first photos overlap");
     assert.ok(Math.abs(overlap.captionY - beforeArrival.captionY) < 2, "The handoff caption stays in place");
-    await scrollToProgress(0.731);
-    assert.equal((await handoff()).captionOpacity, 0, "The caption clears before the gallery settles");
+    await scrollToProgress(0.765);
+    const approachingRow = await handoff();
+    assert.ok(approachingRow.captionOpacity > 0 && approachingRow.captionOpacity < overlap.captionOpacity,
+      "The caption fades as the first row approaches its slots");
+    await scrollToProgress(0.86);
+    assert.equal((await handoff()).captionOpacity, 0, "The caption clears when the first row lands");
     await scrollToProgress(0.699);
     assert.deepEqual(await handoff(), overlap, "Reverse scrolling restores the same overlap");
 
