@@ -126,7 +126,7 @@ export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps,
                           src={step.image.src}
                           alt={step.image.alt}
                           fill
-                          sizes="(min-width: 900px) 48vw, 84vw"
+                          sizes="(min-width: 900px) min(48vw, 784px), min(84vw, 576px)"
                           style={{ objectPosition: step.image.objectPosition }}
                         />
                       </div>

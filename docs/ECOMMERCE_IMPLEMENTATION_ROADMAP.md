@@ -1,5 +1,10 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-14 — Process rail images and shared header contrast
+
+Process images use the rail’s responsive width caps. The desktop brand label
+uses the storefront muted text token for legibility in its revealed state.
+
 ## 2026-12-14 — Home gallery responsive image payload
 
 The six gallery tiles request variants sized to the column on phones and

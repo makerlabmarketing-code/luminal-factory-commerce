@@ -93,6 +93,11 @@ try {
       const nextPanel = making.locator("[data-process-next]");
       await rail.scrollIntoViewIfNeeded({ timeout: 20_000 });
       assert.equal(await rail.getByRole("listitem").count(), 4, "Expected four process steps");
+      const processImages = rail.locator("li img");
+      assert.equal(await processImages.count(), 4);
+      assert.ok((await processImages.evaluateAll(images => images.map(image => image.sizes)))
+        .every(sizes => sizes === "(min-width: 900px) min(48vw, 784px), min(84vw, 576px)"),
+      "Process images should use the same width caps as the cards");
       const pinned = await page.evaluate(() =>
         matchMedia("(min-width: 900px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches);
       if (pinned) {
