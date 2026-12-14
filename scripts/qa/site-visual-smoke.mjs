@@ -125,7 +125,8 @@ try {
       const stage = page.locator("#meowhe-stage");
       const colorwayLinks = stage.locator('a[href*="/archive/meowhe-"]');
       assert.equal(await colorwayLinks.count(), 3, "Expected exactly three Meowhe colorway links");
-      await colorwayLinks.first().scrollIntoViewIfNeeded();
+      const firstColorway = colorwayLinks.first();
+      await firstColorway.evaluate((link) => link.scrollIntoView({ block: "center", behavior: "instant" }));
       const images = await colorwayLinks.locator("img").evaluateAll((nodes) =>
         nodes.map((image) => Math.round(image.getBoundingClientRect().width)));
       assert.ok(images.length === 3 && images.every((width) => width >= 90),
@@ -133,7 +134,8 @@ try {
       const lightBg = await stage.locator('[class*="stageLight"]').evaluate((node) => getComputedStyle(node).backgroundImage);
       assert.ok(!lightBg.includes("conic-gradient"), "Misaligned directional spotlight has returned");
       await capture(page, `archive-colorways-${size.name}`);
-      await colorwayLinks.first().click();
+      await firstColorway.focus();
+      await page.keyboard.press("Enter");
       await page.getByRole("heading", { level: 1, name: "Meowhe Lolipop" }).waitFor();
       const switcher = page.getByRole("navigation", { name: "Meowhe colorways", exact: true });
       const current = switcher.locator('[aria-current="page"]');
@@ -174,7 +176,7 @@ try {
         "The colorway switcher should be visible near the title");
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await capture(page, `archive-record-first-fold-${size.name}`);
-      await switcher.scrollIntoViewIfNeeded();
+      await switcher.evaluate((node) => node.scrollIntoView({ block: "nearest", behavior: "instant" }));
       await capture(page, `archive-record-${size.name}`);
       await page.getByRole("link", { name: /Back to the Archive/ }).click();
       await page.waitForURL("**/archive#archive-records");
@@ -303,7 +305,7 @@ try {
   }
 } catch (error) {
   failed = true;
-  report.push({ status: "FAIL", error: error instanceof Error ? error.message : String(error) });
+  report.push({ status: "FAIL", error: error instanceof Error ? error.stack ?? error.message : String(error) });
 } finally {
   await browser.close();
   await writeFile(`${output}/report.json`, JSON.stringify([...report, ...captureWarnings], null, 2) + "\n");
