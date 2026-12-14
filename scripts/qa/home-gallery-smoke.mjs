@@ -99,6 +99,14 @@ export async function verifyHomeGallery(page) {
     const images = [...document.querySelectorAll(selector)];
     return images.length === 6 && images.every((image) => image.complete && image.naturalWidth > 0);
   }, `${chapterSelector} ${tileSelector} img`, { timeout: 20_000 });
+  const photoVariants = await tiles.locator("img").evaluateAll(images => images.map(image => ({
+    sizes: image.sizes,
+    width: Number(new URL(image.currentSrc).searchParams.get("w")),
+  })));
+  for (const photo of photoVariants) {
+    assert.equal(photo.sizes, "(max-width: 699px) 48vw, min(36vw, 680px)");
+    assert.ok(photo.width > 0, "The tile should use a responsive optimized variant");
+  }
   await tiles.first().click();
   const preview = chapter.getByRole("dialog", { name: "Image preview" });
   await preview.waitFor({ state: "visible" });
@@ -124,5 +132,5 @@ export async function verifyHomeGallery(page) {
   await page.keyboard.press("Escape");
   await preview.waitFor({ state: "hidden" });
   assert.equal(await tiles.first().evaluate(tile => tile === document.activeElement), true, "Closing should restore focus to the opener");
-  return { previewNavigation: true, mode: reduced ? "reduced-motion" : "scroll-motion", galleryChecked: true, photos: 6 };
+  return { previewNavigation: true, mode: reduced ? "reduced-motion" : "scroll-motion", galleryChecked: true, photos: 6, tileWidths: photoVariants.map(photo => photo.width) };
 }

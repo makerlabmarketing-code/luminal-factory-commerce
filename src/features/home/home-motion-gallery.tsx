@@ -274,7 +274,7 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
                 openerRef.current = event.currentTarget;
                 setSelectedIndex(index);
               }}>
-              <Image fill src={item.src} alt="" sizes="(max-width: 699px) 52vw, (max-width: 1100px) 45vw, 680px"
+              <Image fill src={item.src} alt="" sizes="(max-width: 699px) 48vw, min(36vw, 680px)"
                 style={{ objectPosition: item.objectPosition ?? "center" }} />
             </button>
           </div>

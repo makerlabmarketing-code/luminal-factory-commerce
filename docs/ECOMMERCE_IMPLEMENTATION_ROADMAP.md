@@ -1,5 +1,12 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-14 — Home gallery responsive image payload
+
+The six gallery tiles request variants sized to the column on phones and
+to the projected foreground width on larger viewports. The image preview
+retains its own larger source selection. Gallery browser QA checks the
+responsive variants in addition to decoding and scroll handoff.
+
 ## 2026-12-11 — Archive first-fold framing
 
 Meowhe detail records show the complete original square photograph in a
