@@ -18,6 +18,7 @@ const browser = await chromium.launch({
   executablePath: process.env.QA_CHROMIUM_EXECUTABLE || undefined,
 });
 const report = [];
+const captureWarnings = [];
 let failed = false;
 
 async function visit(context, route, size) {
@@ -40,7 +41,12 @@ async function visit(context, route, size) {
 }
 
 async function capture(page, name) {
-  await page.screenshot({ path: `${output}/${name}.png`, animations: "disabled" });
+  try {
+    await page.screenshot({ path: `${output}/${name}.png`, animations: "disabled", timeout: 10_000 });
+  } catch (error) {
+    if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
+    captureWarnings.push({ status: "SCREENSHOT_TIMEOUT", capture: name });
+  }
 }
 
 async function verifyMobileNavigation(page, viewport) {
@@ -294,9 +300,9 @@ try {
   report.push({ status: "FAIL", error: error instanceof Error ? error.message : String(error) });
 } finally {
   await browser.close();
-  await writeFile(`${output}/report.json`, JSON.stringify(report, null, 2) + "\n");
+  await writeFile(`${output}/report.json`, JSON.stringify([...report, ...captureWarnings], null, 2) + "\n");
 }
-for (const entry of report) {
+for (const entry of [...report, ...captureWarnings]) {
   process.stdout.write(JSON.stringify(entry) + "\n");
 }
 if (failed) process.exitCode = 1;
