@@ -151,10 +151,9 @@ async function verifyShutters(page, mode) {
       const guide = element.querySelector("[data-process-next]");
       const scene = guide.querySelector("[data-process-next-scene]");
       const commerce = element.querySelector("[data-process-commerce]");
-      const rail = element.querySelector('[role="group"]');
       const start = scrollY + element.getBoundingClientRect().top;
       const end = start + element.offsetHeight - guide.offsetHeight;
-      const top = marker === "guide" ? start + rail.scrollWidth + 4 : end + innerHeight * marker;
+      const top = end + guide.clientHeight * marker;
       scrollTo({ top, behavior: "instant" });
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
@@ -169,7 +168,9 @@ async function verifyShutters(page, mode) {
     }, point);
   }
 
-  const initial = await readAt("guide");
+  const distance = await section.evaluate((element) => parseFloat(element.style.getPropertyValue("--process-travel")));
+  assert.ok(distance >= 3750 && distance <= 4100, `Expected about 4,000 px of pinned travel at 1440 × 900, got ${distance}`);
+  const initial = await readAt(-.5);
   assert.equal(initial.guideInert, false);
   assert.equal(initial.commerceInert, true);
   assert.ok(initial.mask.every((height) => height >= 20), "Guide initially fills the scene");
@@ -177,8 +178,8 @@ async function verifyShutters(page, mode) {
   await destinations.first().evaluate((link) => link.focus());
   assert.equal(await destinations.first().evaluate((link) => document.activeElement === link), false);
 
-  const opening = await readAt(-.55);
-  const middle = await readAt(-.25);
+  const opening = await readAt(-.3);
+  const middle = await readAt(-.14);
   assert.ok(opening.mask.some((height) => height < 19));
   assert.ok(new Set(middle.mask).size >= 4, "Horizontal bands must open in sequence");
   assert.ok(middle.mask.every((height, index) => height <= opening.mask[index]));
@@ -197,9 +198,9 @@ async function verifyShutters(page, mode) {
   const released = await readAt(.2);
   assert.ok(released.positions[1] < -80, "The page must continue scrolling once the scene is revealed");
 
-  const reverse = await readAt(-.25);
+  const reverse = await readAt(-.14);
   assert.deepEqual(reverse, middle, "Reversing the scroll must restore the same scene");
-  assert.deepEqual(await readAt("guide"), initial, "The guide must be fully restored and interactive");
+  assert.deepEqual(await readAt(-.5), initial, "The guide must be fully restored and interactive");
 }
 
 try {

@@ -1,5 +1,12 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-14 — Shorter process-to-Raffle transition
+
+The four process cards retain their scroll distance. The move into the collector
+guide, the guide hold, and the horizontal opening into Raffle and Commission
+take less scroll on desktop. Touch and reduced-motion visitors retain the
+manual rail and normal document flow.
+
 ## 2026-12-14 — Process rail images and shared header contrast
 
 Process images use the rail’s responsive width caps. The desktop brand label

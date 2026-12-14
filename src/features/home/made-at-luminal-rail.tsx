@@ -41,6 +41,7 @@ export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps,
     const desktop = window.matchMedia("(min-width: 900px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let travel = 0;
     let handoffWidth = 0;
+    let handoffDistance = 0;
     let guideHoldDistance = 0;
     let shutterDistance = 0;
     let frame = 0;
@@ -61,11 +62,12 @@ export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps,
 
       travel = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
       handoffWidth = viewport.clientWidth;
+      handoffDistance = handoffWidth * .55;
       section.toggleAttribute("data-process-pinned", travel > 0);
       const stageHeight = nextPanel.clientHeight;
-      guideHoldDistance = stageHeight * .3;
-      shutterDistance = stageHeight * .8;
-      const totalTravel = travel + handoffWidth + guideHoldDistance + shutterDistance;
+      guideHoldDistance = stageHeight * .24;
+      shutterDistance = stageHeight * .44;
+      const totalTravel = travel + handoffDistance + guideHoldDistance + shutterDistance;
       section.style.setProperty("--process-travel", `${travel > 0 ? totalTravel : 0}px`);
       commercePanel.inert = travel > 0;
       nextPanel.inert = travel > 0;
@@ -80,9 +82,9 @@ export function MadeAtLuminalRail({ eyebrow, title, description, closing, steps,
         if (!travel || !section || !viewport || !nextPanel || !commercePanel) return;
         const distance = -section.getBoundingClientRect().top;
         viewport.scrollLeft = Math.max(0, Math.min(travel, distance));
-        const handoff = Math.max(0, Math.min(handoffWidth, distance - travel));
+        const handoff = handoffWidth * Math.max(0, Math.min(1, (distance - travel) / handoffDistance));
         section.style.setProperty("--process-handoff", `${-handoff}px`);
-        const shutterStart = travel + handoffWidth + guideHoldDistance;
+        const shutterStart = travel + handoffDistance + guideHoldDistance;
         const progress = Math.max(0, Math.min(1, (distance - shutterStart) / shutterDistance));
         section.style.setProperty("--luminal-shutter-progress", String(progress));
         nextPanel.inert = handoff < handoffWidth - 1 || progress > 0;

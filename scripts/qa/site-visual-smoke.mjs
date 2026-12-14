@@ -102,11 +102,12 @@ try {
         matchMedia("(min-width: 900px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches);
       if (pinned) {
         await page.locator("section[data-process-pinned]").waitFor({ state: "attached" });
-        const bottom = await rail.evaluate((element) => {
-          const section = element.closest("section");
-          return section.getBoundingClientRect().top + scrollY + element.scrollWidth + 1;
+        const guideTop = await making.evaluate((section) => {
+          const guide = section.querySelector("[data-process-next]");
+          const travel = parseFloat(section.style.getPropertyValue("--process-travel"));
+          return section.getBoundingClientRect().top + scrollY + travel - guide.clientHeight * .5;
         });
-        await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), bottom);
+        await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), guideTop);
         await page.waitForFunction(() => document.querySelector("[data-process-next]")?.inert === false);
       } else {
         assert.equal(await rail.getAttribute("tabindex"), "0", "Manual process rail must be keyboard reachable");
