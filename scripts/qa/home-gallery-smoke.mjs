@@ -72,6 +72,22 @@ export async function verifyHomeGallery(page) {
     await scrollToProgress(0.699);
     assert.deepEqual(await handoff(), overlap, "Reverse scrolling restores the same overlap");
 
+    const viewport = page.viewportSize();
+    if (viewport && viewport.width < 700 && viewport.width < viewport.height) {
+      await page.setViewportSize({ width: viewport.height, height: viewport.width });
+      try {
+        await scrollToProgress(0.699);
+        await waitForGrid(true);
+        const landscapeOverlap = await handoff();
+        assert.ok(landscapeOverlap.incoming >= 2 && landscapeOverlap.tailVisible, "Landscape recalculates the overlap");
+        assert.equal(landscapeOverlap.captionOpacity, 1);
+      } finally {
+        await page.setViewportSize(viewport);
+      }
+      await scrollToProgress(0.699);
+      assert.deepEqual(await handoff(), overlap, "Returning to portrait restores the overlap geometry");
+    }
+
     const lateArrivalOffset = arrivalInset + getGallerySettleOffset(0.94, 1);
     await scrollToChapterOffset(arrivalInset + getGallerySettleOffset(0.87, 1));
     await heading.waitFor({ state: "visible" });

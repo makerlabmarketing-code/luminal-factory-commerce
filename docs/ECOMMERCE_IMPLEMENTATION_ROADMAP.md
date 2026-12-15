@@ -1,5 +1,13 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-15 — Home gallery scroll performance
+
+The gallery reads its grid geometry before applying animation styles, keeps
+ribbon texture placement until a slice changes sides or resizes, and uses
+the same stable viewport height for the spiral and photo entry. Browser
+smoke checks the overlap after switching a phone viewport to landscape
+and back. Physical iPhone and Android frame pacing remains open.
+
 ## 2026-12-14 — Gallery caption handoff
 
 The stationary caption stays readable during the spiral-to-gallery overlap.

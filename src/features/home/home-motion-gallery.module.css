@@ -33,6 +33,7 @@
 
 .grid[data-moving] .tile {
   pointer-events: none;
+  z-index: 31;
   will-change: transform, opacity;
   border-radius: 0;
   transform-origin: 0 0;

@@ -51,13 +51,13 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
     let frame = 0;
     let previous = -1;
     const motionAllowed = () => !reduced.matches && !(coarse.matches && (device.deviceMemory ?? Infinity) <= 2);
+    const paintedSlices = new WeakMap<HTMLElement, number>();
     let dimensions: { width: number; height: number; x: number; y: number; backgroundX: number; backgroundY: number }[] = [];
 
     function clearTiles() {
       for (const tile of tiles) {
         tile.style.removeProperty("transform");
         tile.style.removeProperty("opacity");
-        tile.style.removeProperty("z-index");
       }
       if (poster) poster.style.opacity = "0";
       if (caption) {
@@ -98,6 +98,34 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
       const moving = progress < gallerySettleProgress;
       const columns = compact.matches ? 2 : 3;
       const lastInFirstRow = Math.min(columns, tiles.length) - 1;
+      // Measure before changing the moving state, caption or transforms.
+      const rect = moving ? grid.getBoundingClientRect() : null;
+      const sliceCount = compact.matches ? 4 : maxSlices;
+      const strip = progress < galleryStripEndProgress;
+      if (moving && !dimensions.length) {
+        dimensions = tiles.map((tile, index) => {
+          const slot = tile.parentElement ?? tile;
+          const width = slot.offsetWidth;
+          const height = slot.offsetHeight;
+          const image = images[index];
+          const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+          const imageWidth = image.naturalWidth * scale;
+          const imageHeight = image.naturalHeight * scale;
+          const [positionX, positionY] = (items[index].objectPosition ?? "50% 50%").split(" ").map(value => parseFloat(value) / 100);
+          for (const piece of ribbons[index]) {
+            paintedSlices.delete(piece);
+            piece.style.setProperty("--slice-width", `${width / sliceCount}px`);
+            piece.style.height = `${height}px`;
+            piece.style.backgroundImage = `url("${image.currentSrc || decodedSources[index]}")`;
+            piece.style.backgroundSize = `${imageWidth}px ${imageHeight}px`;
+          }
+          return {
+            width, height, x: slot.offsetLeft, y: slot.offsetTop,
+            backgroundX: (width - imageWidth) * positionX,
+            backgroundY: (height - imageHeight) * positionY,
+          };
+        });
+      }
       const showHeading = !moving || (progress >= galleryStripEndProgress && getGalleryArrival(progress, lastInFirstRow) === 1);
       const settleOffset = getGallerySettleOffset(progress, stageHeight);
       chapter.toggleAttribute("data-gallery-show-heading", showHeading);
@@ -114,12 +142,15 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         caption.style.opacity = String(getGalleryCaptionOpacity(progress, lastInFirstRow));
       }
 
-      grid.inert = moving;
-      if (!moving) {
+      if (!rect) {
         if (grid.dataset.moving) clearTiles();
         return;
       }
-      grid.dataset.moving = "true";
+      if (!grid.dataset.moving) {
+        grid.inert = true;
+        grid.dataset.moving = "true";
+      }
+      grid.toggleAttribute("data-strip", strip);
       if (poster) {
         const fallback = model && !model.dataset.heroMode?.startsWith("enhanced");
         if (fallback) {
@@ -132,33 +163,6 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
           poster.style.opacity = "0";
         }
       }
-      const rect = grid.getBoundingClientRect();
-      const sliceCount = compact.matches ? 4 : maxSlices;
-      const strip = progress < galleryStripEndProgress;
-      grid.toggleAttribute("data-strip", strip);
-      if (!dimensions.length) {
-        dimensions = tiles.map((tile, index) => {
-          const slot = tile.parentElement ?? tile;
-          const width = slot.offsetWidth;
-          const height = slot.offsetHeight;
-          const image = images[index];
-          const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-          const imageWidth = image.naturalWidth * scale;
-          const imageHeight = image.naturalHeight * scale;
-          const [positionX, positionY] = (items[index].objectPosition ?? "50% 50%").split(" ").map(value => parseFloat(value) / 100);
-          for (const piece of ribbons[index]) {
-            piece.style.setProperty("--slice-width", `${width / sliceCount}px`);
-            piece.style.height = `${height}px`;
-            piece.style.backgroundImage = `url("${image.currentSrc || decodedSources[index]}")`;
-            piece.style.backgroundSize = `${imageWidth}px ${imageHeight}px`;
-          }
-          return {
-            width, height, x: slot.offsetLeft, y: slot.offsetTop,
-            backgroundX: (width - imageWidth) * positionX,
-            backgroundY: (height - imageHeight) * positionY,
-          };
-        });
-      }
       if (strip) {
         ribbons.forEach((pieces, index) => {
           const slot = dimensions[index];
@@ -170,11 +174,14 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
             const visible = segment && segment.corners[1][0] - segment.corners[0][0] > 0.12
               && Math.max(segment.corners[2][1], segment.corners[3][1]) >= 0
               && Math.min(segment.corners[0][1], segment.corners[1][1]) <= stageHeight;
-            piece.hidden = !visible;
+            if (piece.hidden === Boolean(visible)) piece.hidden = !visible;
             if (!segment || !visible) return;
-            // Overlap internal edges slightly to cover subpixel raster seams.
-            piece.toggleAttribute("data-join", segment.slice < sliceCount - 1);
-            piece.style.backgroundPosition = `${slot.backgroundX - segment.slice * pieceWidth}px ${slot.backgroundY}px`;
+            if (paintedSlices.get(piece) !== segment.slice) {
+              // Overlap internal edges slightly to cover subpixel raster seams.
+              piece.toggleAttribute("data-join", segment.slice < sliceCount - 1);
+              piece.style.backgroundPosition = `${slot.backgroundX - segment.slice * pieceWidth}px ${slot.backgroundY}px`;
+              paintedSlices.set(piece, segment.slice);
+            }
             piece.style.transform = getGalleryPanelTransform(segment.corners, {
               width: pieceWidth, height: slot.height, x: rect.left, y: rect.top,
             });
@@ -188,12 +195,11 @@ export function HomeMotionGallery({ items }: Readonly<{ items: readonly HomeGall
         const slot = dimensions[index];
         if (!slot.width) return;
         const arrival = getGalleryArrival(progress, index);
-        const offset = getGalleryArrivalOffset(arrival, index, columns, rows, { width, height }, {
+        const offset = getGalleryArrivalOffset(arrival, index, columns, rows, { width, height: stageHeight }, {
           x: rect.left + slot.x, y: rect.top + slot.y, width: slot.width, height: slot.height,
         }, settleOffset);
         tile.style.transform = `translate3d(${offset.x}px,${offset.y}px,0) rotate(${offset.tilt}deg)`;
         tile.style.opacity = arrival > 0 ? "1" : "0";
-        tile.style.zIndex = "31";
       });
     }
 
