@@ -22,15 +22,24 @@
   .portrait { flex-basis: clamp(5.5rem, 12vw, 7rem); width: clamp(5.5rem, 12vw, 7rem); }
 }
 @media (max-width: 700px) {
-  .stage { min-height: 47rem; margin-inline: -1rem; padding: 5.5rem 1.5rem 2rem; }
+  .stage { min-height: clamp(39rem, calc(100svh - 8rem), 47rem); margin-inline: -1rem; padding: 5.5rem clamp(1rem, calc(10vw - 1rem), 1.5rem) 2rem; }
   .stage::before { background-size: auto 65%; background-position: 65% 6%; opacity: .6; }
   .stage::after { background: linear-gradient(0deg, #08060b 0%, rgba(8,6,11,.88) 39%, rgba(8,6,11,.15) 86%); }
   .stageLight { display: none; }
   .intro { max-width: 100%; margin-top: auto; }
   .intro h1 { font-size: clamp(2.7rem, 11vw, 4.2rem); }
-  .colorways { padding-top: 1.5rem; }
-  .colorway { flex-basis: min(78vw, 17rem); }
-  .portrait { flex-basis: 6rem; width: 6rem; }
+  .colorways {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.375rem, 2vw, .75rem);
+    padding: 1.5rem 0 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .colorway { display: grid; align-content: start; gap: 0; padding: 0; scroll-snap-align: none; }
+  .portrait { width: 100%; }
+  .colorwayLabel { padding: .5rem .25rem; text-align: center; }
+  .colorwayLabel small { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .colorway { transition: none; } .colorway:hover { transform: none; } }

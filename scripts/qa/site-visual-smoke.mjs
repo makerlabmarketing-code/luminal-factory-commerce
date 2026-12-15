@@ -121,13 +121,33 @@ try {
     // Archive: see both tent entrance and the three real photographed colorways.
     {
       const { page, info, errors } = await visit(context, "/archive", size);
-      await capture(page, `archive-stage-${size.name}`);
       const stage = page.locator("#meowhe-stage");
       const colorwayLinks = stage.locator('a[href*="/archive/meowhe-"]');
       assert.equal(await colorwayLinks.count(), 3, "Expected exactly three Meowhe colorway links");
+      const portraits = colorwayLinks.locator("img");
+      await page.waitForFunction(() => {
+        const images = [...document.querySelectorAll("#meowhe-stage a img")];
+        return images.length === 3 && images.every(image => image.complete && image.naturalWidth > 0);
+      }, undefined, { timeout: 15_000 });
+      await capture(page, `archive-stage-${size.name}`);
+      if (size.width <= 700) {
+        const tiles = await colorwayLinks.evaluateAll(links => links.map(link => {
+          const { left, right, top, bottom } = link.getBoundingClientRect();
+          return { left, right, top, bottom };
+        }));
+        assert.ok(tiles.every(tile => tile.left >= 0 && tile.right <= size.width && tile.bottom <= size.height),
+          `All three phone colorways must fit the first fold: ${JSON.stringify(tiles)}`);
+        assert.ok(tiles.every(tile => Math.abs(tile.top - tiles[0].top) <= 1), "Phone colorways share one row");
+        await colorwayLinks.first().focus();
+        for (let index = 1; index < tiles.length; index += 1) {
+          await page.keyboard.press("Tab");
+          assert.equal(await colorwayLinks.nth(index).evaluate(link => document.activeElement === link), true);
+        }
+        await colorwayLinks.last().blur();
+      }
       const firstColorway = colorwayLinks.first();
       await firstColorway.evaluate((link) => link.scrollIntoView({ block: "center", behavior: "instant" }));
-      const images = await colorwayLinks.locator("img").evaluateAll((nodes) =>
+      const images = await portraits.evaluateAll((nodes) =>
         nodes.map((image) => Math.round(image.getBoundingClientRect().width)));
       assert.ok(images.length === 3 && images.every((width) => width >= 90),
         `Colorway thumbnails too small at ${size.name}: ${JSON.stringify(images)}`);

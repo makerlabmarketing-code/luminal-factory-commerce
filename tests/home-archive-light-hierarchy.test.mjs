@@ -17,11 +17,11 @@ test("Archive relies on the tent entrance light and avoids an independent misali
 test("Archive makes real colorway photographs legible and keyboard navigation stays intact", () => {
   assert.match(archiveCss, /flex: 0 0 clamp\(6\.25rem, 8vw, 8\.5rem\)/);
   assert.match(archiveCss, /scroll-snap-type: x mandatory/);
-  assert.match(archiveCss, /@media \(max-width: 700px\)/);
+  assert.match(archiveCss, /@media \(max-width: 700px\)[\s\S]+grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(archiveCss, /prefers-reduced-motion: reduce/);
   assert.match(archive, /href=\{entry\.href\}/);
   assert.match(archive, /<Image src=\{entry\.media\.src\}/);
-  assert.match(archive, /136px/);
+  assert.match(archive, /sizes="\(max-width: 700px\) 30vw,[^"]+136px"/);
   assert.match(archive, /styles\.colorwayLabel/);
 });
 

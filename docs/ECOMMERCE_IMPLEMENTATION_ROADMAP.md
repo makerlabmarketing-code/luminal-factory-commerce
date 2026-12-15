@@ -1,5 +1,12 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-15 — Archive colorways on phones
+
+The Archive entrance shows Lolipop, Mictlán and Mono together on phones.
+The existing photos and direct record links stay visible in a three-tile
+row. Image sources follow the new card widths. Browser smoke checks that
+the three photos load and that each phone link can be reached in order.
+
 ## 2026-12-15 — Home gallery scroll performance
 
 The gallery reads its grid geometry before applying animation styles, keeps
