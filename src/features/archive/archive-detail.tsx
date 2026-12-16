@@ -1,5 +1,6 @@
 import Image from "next/image";
 import styles from "./archive-detail.module.css";
+import { ArchiveImagePreview } from "./archive-image-preview";
 import { ArchiveMedia } from "./archive-media";
 
 import { getTranslator } from "@/lib/i18n/server";
@@ -51,7 +52,15 @@ export async function ArchiveDetail({ entry }: ArchiveDetailProps) {
           </nav>
         )}
         <div className={styles.mediaColumn}>
-          <ArchiveMedia entry={entry} sizes="(max-width: 600px) calc(100vw - 2rem), 544px" aboveFold fit="contain" />
+          <ArchiveImagePreview
+            src={entry.media.src}
+            alt={tr(entry.media.alt)}
+            openLabel={`${tr("View image")}: ${entry.title}`}
+            dialogLabel={tr("Image preview")}
+            closeLabel={tr("Đóng")}
+          >
+            <ArchiveMedia entry={entry} sizes="(max-width: 600px) calc(100vw - 2rem), 544px" aboveFold fit="contain" />
+          </ArchiveImagePreview>
         </div>
         <div className={styles.copy}>
           <p className="eyebrow">{tr("Historical editorial record")}</p>

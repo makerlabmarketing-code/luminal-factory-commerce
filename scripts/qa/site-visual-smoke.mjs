@@ -196,6 +196,26 @@ try {
         "The colorway switcher should be visible near the title");
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await capture(page, `archive-record-first-fold-${size.name}`);
+      const expand = page.getByRole("button", { name: "View image: Meowhe Mono" });
+      const preview = page.getByRole("dialog", { name: "Image preview" });
+      assert.equal(await page.locator("dialog img").count(), 0, "Load the full image only when opened");
+      await expand.focus();
+      await page.keyboard.press("Enter");
+      const closePreview = preview.getByRole("button", { name: "Close" });
+      await closePreview.waitFor();
+      assert.equal(await closePreview.evaluate(button => button === document.activeElement), true);
+      const fullPhoto = preview.locator("img");
+      await fullPhoto.evaluate(image => image.decode());
+      assert.equal(await fullPhoto.getAttribute("alt"), await recordPhoto.getAttribute("alt"));
+      assert.ok((await fullPhoto.boundingBox()).width > (await recordPhoto.boundingBox()).width,
+        "The photo preview should give more room to inspect the keycap");
+      await page.keyboard.press("Escape");
+      await preview.waitFor({ state: "hidden" });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-haspopup") === "dialog");
+      await expand.click();
+      await closePreview.click();
+      await preview.waitFor({ state: "hidden" });
+
       await switcher.evaluate((node) => node.scrollIntoView({ block: "nearest", behavior: "instant" }));
       await capture(page, `archive-record-${size.name}`);
       await page.getByRole("link", { name: /Back to the Archive/ }).click();

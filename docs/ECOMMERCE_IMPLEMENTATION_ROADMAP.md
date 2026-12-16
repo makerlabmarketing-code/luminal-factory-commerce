@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-16 — Archive photo preview
+
+Archive records open a larger version of the displayed photograph on demand.
+The preview uses the original composition and supports touch and keyboard
+controls. The browser smoke checks decoding, Escape, and focus return.
+
 ## 2026-12-15 — Archive colorways on phones
 
 The Archive entrance shows Lolipop, Mictlán and Mono together on phones.
