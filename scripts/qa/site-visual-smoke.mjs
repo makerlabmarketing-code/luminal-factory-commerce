@@ -278,10 +278,19 @@ try {
     {
       const { page, info, errors } = await visit(context, "/raffle", size);
       assert.equal(await page.locator("#raffle-title").count(), 1, "Raffle discovery heading missing");
+      const releaseStatus = page.locator("[data-raffle-release-status]");
+      const releaseState = await releaseStatus.getAttribute("data-raffle-release-status");
+      if (releaseState === "disabled") {
+        await releaseStatus.getByRole("heading", { name: "Raffle listings are paused" }).waitFor();
+        const browseArchive = releaseStatus.getByRole("link", { name: "Explore Archive" });
+        assert.equal(await browseArchive.getAttribute("href"), "/en/archive");
+        assert.match(await browseArchive.getAttribute("class"), /\bbutton-link\b/);
+        assert.equal(await releaseStatus.getByRole("link", { name: "Reload release information" }).count(), 0);
+      }
       assert.equal(await page.locator('nav a[href$="/shop"]').count(), 0, "Shop still shown in navigation");
       await capture(page, `raffle-${size.name}`);
       const discoveryAccessibility = await inspectAccessibility(page);
-      report.push({ route: "/raffle", viewport: size.name, discoveryAccessibility, ...info, pageErrors: errors });
+      report.push({ route: "/raffle", viewport: size.name, releaseState, discoveryAccessibility, ...info, pageErrors: errors });
       await page.close();
     }
 

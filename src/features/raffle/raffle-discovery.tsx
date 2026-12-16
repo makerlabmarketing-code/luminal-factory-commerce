@@ -16,6 +16,21 @@ const statusCopy: Record<RaffleListEntry["state"], string> = {
   completed: "Completed", cancelled: "Cancelled",
 };
 
+const releaseFallbackCopy = {
+  disabled: {
+    title: "Raffle listings are paused",
+    description: "Explore the character through three colorways from our studio archive.",
+  },
+  empty: {
+    title: "No announced releases",
+    description: "No raffle releases are announced yet. Explore the Meowhe archive in the meantime.",
+  },
+  unavailable: {
+    title: "Release information is unavailable",
+    description: "Raffle release information is unavailable right now. You can still explore the Meowhe archive.",
+  },
+} as const;
+
 export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Readonly<{
   releases: RaffleListResult;
   featuredMeowhe?: ShopPresentationEntry;
@@ -24,6 +39,7 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
   const tr = await getTranslator();
   const canEnter = isRaffleEntryPresentationEnabled();
   const leadRelease = releases.state === "ready" ? releases.entries[0] : undefined;
+  const fallback = releaseFallbackCopy[releases.state === "ready" ? "unavailable" : releases.state];
   const formatDate = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh",
   });
@@ -57,10 +73,10 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
             </>
           ) : (
             <>
-              <h2 className={styles.statusTitle}>{tr(releases.state === "empty" ? "No announced releases" : "Release information is unavailable")}</h2>
-              <p className={styles.statusDescription}>{tr(releases.state === "empty" ? "No raffle releases are announced yet. Explore the Meowhe archive in the meantime." : "Raffle release information is unavailable right now. You can still explore the Meowhe archive.")}</p>
+              <h2 className={styles.statusTitle}>{tr(fallback.title)}</h2>
+              <p className={styles.statusDescription}>{tr(fallback.description)}</p>
               {releases.state === "unavailable" && <a className="button-link" href={localeHref("/raffle", locale)}>{tr("Reload release information")}</a>}
-              <Link className="text-link" href="/archive">{tr("Explore Archive")}</Link>
+              <Link className={releases.state === "disabled" ? "button-link" : "text-link"} href="/archive">{tr("Explore Archive")}</Link>
             </>
           )}
         </div>

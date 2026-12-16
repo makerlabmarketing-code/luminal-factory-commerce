@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-16 — Paused public Raffle listings
+
+The Raffle page explains when public listings are paused and offers a direct
+link to the Meowhe Archive. A verified empty list and a temporary read failure
+keep their own messages. The retry action appears for read failures.
+
 ## 2026-12-16 — Direct action for the latest raffle release
 
 The status panel links directly to the lead release. When entry is open and

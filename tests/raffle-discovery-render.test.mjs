@@ -57,11 +57,20 @@ test('verified release status precedes the approved Meowhe photo and story', asy
 
 test('both locales distinguish unavailable/disabled from verified empty and localize retry/navigation', async () => {
   for (locale of ['en', 'vi']) {
-    const emptyCopy = dictionary['No announced releases'][locale === 'vi' ? 1 : 0];
-    for (const state of ['disabled', 'unavailable', 'empty']) {
+    const titles = {
+      disabled: 'Raffle listings are paused',
+      unavailable: 'Release information is unavailable',
+      empty: 'No announced releases',
+    };
+    for (const state of Object.keys(titles)) {
       const html = await render({ state, entries: [] });
       assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-      assert.equal(html.includes(emptyCopy), state === 'empty');
+      for (const [variant, title] of Object.entries(titles)) {
+        assert.equal(html.includes(dictionary[title][locale === 'vi' ? 1 : 0]), state === variant);
+      }
+      if (state === 'disabled') {
+        assert.match(html, /class="button-link" href="[^"]*\/archive"/);
+      }
       assert.equal(html.includes(`href="/${locale}/raffle"`), state === 'unavailable');
       assert.ok(html.includes(`href="/${locale}/archive"`));
       assert.ok(!html.includes(`href="/${locale}/shop"`));
