@@ -245,6 +245,28 @@ try {
       await page.close();
     }
 
+    {
+      const { page, info, errors } = await visit(context, "/commission", size);
+      const commission = page.getByRole("main");
+      const inquiryEnabled = await commission.locator("#commission-name").count() === 1;
+      const targetId = inquiryEnabled ? "commission-inquiry-title" : "commission-examples-title";
+      const label = inquiryEnabled ? "Start an inquiry" : "View project examples";
+      const action = commission.locator('section[aria-labelledby="commission-title"]').getByRole("link", { name: label });
+      assert.equal(await action.getAttribute("href"), `#${targetId}`);
+      await capture(page, `commission-${size.name}`);
+      await action.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForURL(`**/commission#${targetId}`);
+      await page.waitForFunction(id => {
+        const heading = document.activeElement;
+        if (heading?.id !== id) return false;
+        const { top, bottom } = heading.getBoundingClientRect();
+        return top >= 64 && bottom <= window.innerHeight;
+      }, targetId, { polling: 100 });
+      report.push({ route: "/commission", viewport: size.name, inquiryEnabled, destination: targetId, ...info, pageErrors: errors });
+      await page.close();
+    }
+
     // Shop is guest-readable and must never advertise checkout as already working.
     {
       const { page, info, errors } = await visit(context, "/shop", size);

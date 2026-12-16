@@ -1,5 +1,12 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-16 — Commission discovery action
+
+The Commission introduction links to the inquiry form when it is available
+and to the studio's project examples while inquiries are paused. Keyboard
+activation moves focus to the destination heading. Guest visual smoke
+covers the jump alongside the existing storefront routes.
+
 ## 2026-12-16 — Visual smoke screenshot recovery
 
 Guest visual smoke retries a screenshot once after a capture timeout. The

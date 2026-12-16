@@ -76,7 +76,7 @@ export function CommissionInquiryForm({ enabled }: CommissionInquiryFormProps) {
     <section className="section" aria-labelledby="commission-inquiry-title">
       <div className="contact-panel">
         <p className="eyebrow">{tr("Commission inquiry")}</p>
-        <h2 id="commission-inquiry-title">
+        <h2 id="commission-inquiry-title" tabIndex={-1} className="scroll-mt-24">
           {enabled ? tr("Gửi context để studio review.") : tr("Inquiry đang chờ cấu hình kênh gửi.")}
         </h2>
         <p>

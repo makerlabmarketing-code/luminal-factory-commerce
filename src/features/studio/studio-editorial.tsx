@@ -26,7 +26,7 @@ export async function CommissionExamples() {
   const [locale, tr] = await Promise.all([getLocale(), getTranslator()]);
   const copy = getStudioCopy(locale);
   return <section className={styles.section} aria-labelledby="commission-examples-title">
-    <header className={styles.heading}><h2 id="commission-examples-title">{copy.briefsTitle}</h2><p>{copy.briefsNote}</p></header>
+    <header className={styles.heading}><h2 id="commission-examples-title" tabIndex={-1} className="scroll-mt-24">{copy.briefsTitle}</h2><p>{copy.briefsNote}</p></header>
     <div className={styles.cards}>{copy.briefs.map((brief, index) => <article key={brief.title}>
       <div className={styles.image}><Image src={briefMedia[index].src} alt={tr(briefMedia[index].alt)} fill sizes="(max-width:800px) 92vw, 30vw" /></div>
       <p className={styles.caption}>{copy.briefLabel}</p><h3>{brief.title}</h3><p>{brief.text}</p>

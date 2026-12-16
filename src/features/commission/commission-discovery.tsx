@@ -32,6 +32,11 @@ export async function CommissionDiscovery({ content: originalContent, inquiryEna
                 ? tr("Bạn có thể gửi context để studio review. Inquiry không tạo order, quote, payment hoặc giữ production slot.")
                 : content.availabilityDescription}
             </p>
+            <div className="actions">
+              <a className="button-link" href={inquiryEnabled ? "#commission-inquiry-title" : "#commission-examples-title"}>
+                {tr(inquiryEnabled ? "Start an inquiry" : "View project examples")}
+              </a>
+            </div>
           </div>
         </div>
       </section>
