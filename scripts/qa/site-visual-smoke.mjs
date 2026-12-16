@@ -137,7 +137,16 @@ try {
       await page.waitForFunction(() => {
         const images = [...document.querySelectorAll("#meowhe-stage a img")];
         return images.length === 3 && images.every(image => image.complete && image.naturalWidth > 0);
-      }, undefined, { timeout: 15_000 });
+      }, undefined, { polling: 100, timeout: 15_000 }).catch(async error => {
+        if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
+        const imageStates = await portraits.evaluateAll(images => images.map(image => ({
+          alt: image.alt,
+          requested: Boolean(image.currentSrc),
+          complete: image.complete,
+          naturalWidth: image.naturalWidth,
+        })));
+        throw new Error(`Archive portraits did not load at ${size.name}: ${JSON.stringify(imageStates)}`, { cause: error });
+      });
       await capture(page, `archive-stage-${size.name}`);
       if (size.width <= 700) {
         const tiles = await colorwayLinks.evaluateAll(links => links.map(link => {

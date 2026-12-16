@@ -5,6 +5,8 @@
 Guest visual smoke retries a screenshot once after a capture timeout. The
 report records recovered captures and repeated timeouts with browser diagnostics
 so missing screenshots can be investigated alongside the interaction checks.
+The three Archive entrance portraits load eagerly, and the smoke checks their
+readiness on a timed interval with per-image state in failure reports.
 
 ## 2026-12-16 — Paused public Raffle listings
 
