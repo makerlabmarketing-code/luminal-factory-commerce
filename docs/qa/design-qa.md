@@ -48,7 +48,7 @@ Phân biệt giá trị chưa được ghi trong tài liệu với sai lệch đ
 Dùng **Run workflow** để đo Lighthouse và xem điểm giữa ba lượt ở phần
 Summary của GitHub Actions. Dùng cùng môi trường chạy để so sánh kết quả.
 
-Smoke Commerce quét axe sau khi gallery ổn định, ở trang khám phá Raffle và trong form preview đã mở. Kết quả nằm trong `artifacts/visual-smoke/report.json`. Lỗi thao tác hoặc bố cục làm workflow thất bại. Nếu trình duyệt quá thời gian khi chụp ảnh, báo cáo ghi `SCREENSHOT_TIMEOUT` kèm tên ảnh và tiếp tục các bước kiểm tra.
+Smoke Commerce quét axe sau khi gallery ổn định, ở trang khám phá Raffle và trong form preview đã mở. Kết quả nằm trong `artifacts/visual-smoke/report.json`. Lỗi thao tác hoặc bố cục làm workflow thất bại. Nếu ảnh chụp hết thời gian chờ, smoke thử chụp lại một lần. Báo cáo ghi `SCREENSHOT_RECOVERED` nếu lần thử lại thành công hoặc `SCREENSHOT_TIMEOUT` nếu cả hai lần đều hết thời gian chờ, kèm tên ảnh và chi tiết từ trình duyệt.
 
 ```bash
 tools/design-qa/node_modules/.bin/playwright install chromium

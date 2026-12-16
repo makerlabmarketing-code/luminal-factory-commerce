@@ -18,7 +18,7 @@ const browser = await chromium.launch({
   executablePath: process.env.QA_CHROMIUM_EXECUTABLE || undefined,
 });
 const report = [];
-const captureWarnings = [];
+const captureEvents = [];
 let failed = false;
 
 async function visit(context, route, size) {
@@ -41,12 +41,21 @@ async function visit(context, route, size) {
 }
 
 async function capture(page, name) {
-  try {
-    await page.screenshot({ path: `${output}/${name}.png`, animations: "disabled", timeout: 10_000 });
-  } catch (error) {
-    if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
-    captureWarnings.push({ status: "SCREENSHOT_TIMEOUT", capture: name });
+  const options = { path: `${output}/${name}.png`, animations: "disabled", timeout: 10_000 };
+  const diagnostics = [];
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await page.screenshot(options);
+      if (attempt === 2) {
+        captureEvents.push({ status: "SCREENSHOT_RECOVERED", capture: name, diagnostics });
+      }
+      return;
+    } catch (error) {
+      if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
+      diagnostics.push(error.message.slice(0, 800));
+    }
   }
+  captureEvents.push({ status: "SCREENSHOT_TIMEOUT", capture: name, diagnostics });
 }
 
 async function verifyMobileNavigation(page, viewport) {
@@ -357,9 +366,9 @@ try {
   report.push({ status: "FAIL", error: error instanceof Error ? error.stack ?? error.message : String(error) });
 } finally {
   await browser.close();
-  await writeFile(`${output}/report.json`, JSON.stringify([...report, ...captureWarnings], null, 2) + "\n");
+  await writeFile(`${output}/report.json`, JSON.stringify([...report, ...captureEvents], null, 2) + "\n");
 }
-for (const entry of [...report, ...captureWarnings]) {
+for (const entry of [...report, ...captureEvents]) {
   process.stdout.write(JSON.stringify(entry) + "\n");
 }
 if (failed) process.exitCode = 1;
