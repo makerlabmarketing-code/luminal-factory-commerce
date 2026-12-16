@@ -1,5 +1,10 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-16 — Commerce dependency patch
+
+The runtime lockfile resolves Sharp’s transitive `semver` dependency to
+7.8.6 for GHSA-rfgr-cjwv-66j6. The patch keeps the existing Sharp version.
+
 ## 2026-12-16 — Archive photo preview
 
 Archive records open a larger version of the displayed photograph on demand.
