@@ -1,5 +1,12 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-16 — Direct action for the latest raffle release
+
+The status panel links directly to the lead release. When entry is open and
+enabled, the link leads to the entry section. The announced release list
+remains accessible from the same panel. Browser fixtures verify the action
+and its destination at phone, tablet and desktop widths.
+
 ## 2026-12-16 — Commerce dependency patch
 
 The runtime lockfile resolves Sharp’s transitive `semver` dependency to

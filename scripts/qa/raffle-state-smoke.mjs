@@ -130,8 +130,16 @@ try {
       await assertLayoutFits(page);
       if (scenario.release) {
         const label = scenario.name === "open" ? "Enter Raffle" : "View release";
-        const action = main.getByRole("link", { name: `${label}: ${scenario.release.title}`, exact: true });
-        assert.equal(await action.getAttribute("href"), `/en/raffle/qa-raffle${scenario.name === "open" ? "#raffle-entry" : ""}`);
+        const linkName = `${label}: ${scenario.release.title}`;
+        const action = status.getByRole("link", { name: linkName, exact: true });
+        const cardAction = main.getByRole("list").getByRole("link", { name: linkName, exact: true });
+        const expectedHref = `/en/raffle/qa-raffle${scenario.name === "open" ? "#raffle-entry" : ""}`;
+        assert.equal(await action.getAttribute("href"), expectedHref);
+        assert.equal(await cardAction.getAttribute("href"), expectedHref);
+        assert.equal(await status.getByRole("link", { name: "Explore announced releases" }).getAttribute("href"), "#announced-releases");
+        const actionBounds = await action.boundingBox();
+        assert.ok(actionBounds && actionBounds.height >= 44 && actionBounds.y + actionBounds.height <= page.viewportSize().height,
+          "The latest release action is visible and touch-sized");
         await action.focus();
         await page.keyboard.press("Enter");
         await main.getByRole("heading", { name: scenario.release.title, exact: true }).waitFor();

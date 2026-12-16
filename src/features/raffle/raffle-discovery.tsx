@@ -31,6 +31,16 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
   const featuredPhoto = featuredMeowhe?.media.type === "image" && featuredMeowhe.media.productionApproved
     ? featuredMeowhe.media
     : undefined;
+  function releaseAction(release: RaffleListEntry, className: string) {
+    const entryOpen = release.state === "open" && canEnter;
+    const label = tr(entryOpen ? "Enter Raffle" : "View release");
+    return (
+      <Link className={className} href={`/raffle/${release.slug}${entryOpen ? "#raffle-entry" : ""}`} aria-label={`${label}: ${release.title}`}>
+        {label}
+      </Link>
+    );
+  }
+
   return (
     <section className="section" aria-labelledby="raffle-title">
       <div className={`section-heading ${styles.heading}`}>
@@ -42,6 +52,7 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
             <>
               <p className="status-badge">{tr(statusCopy[leadRelease.state])}</p>
               <p className={styles.statusTitle}>{leadRelease.title}</p>
+              {releaseAction(leadRelease, "button-link")}
               <a className="text-link" href="#announced-releases">{tr("Explore announced releases")}</a>
             </>
           ) : (
@@ -91,7 +102,7 @@ export async function RaffleDiscovery({ releases, featuredMeowhe, locale }: Read
                 {release.closesAt && <><dt>{tr("Closes")}</dt><dd><time dateTime={release.closesAt}>{formatDate.format(new Date(release.closesAt))}</time></dd></>}
                 <dt>{tr("Time zone")}</dt><dd>Asia/Ho_Chi_Minh (UTC+7)</dd>
               </dl>}
-              <Link className="button-link button-secondary" href={`/raffle/${release.slug}${release.state === "open" && canEnter ? "#raffle-entry" : ""}`} aria-label={`${tr(release.state === "open" && canEnter ? "Enter Raffle" : "View release")}: ${release.title}`}>{tr(release.state === "open" && canEnter ? "Enter Raffle" : "View release")}</Link>
+              {releaseAction(release, "button-link button-secondary")}
             </li>
           ))}
           </ul>

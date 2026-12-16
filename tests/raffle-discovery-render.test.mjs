@@ -79,7 +79,10 @@ test('published cards preserve source identity, escape content, show UTC+7 seman
   for (locale of ['en', 'vi']) {
     const html = await render({ state: 'ready', entries });
     assert.equal((html.match(/<h2\b/g) ?? []).length, 7);
-    assert.match(html, /data-raffle-release-status="ready".*href="#announced-releases".*id="announced-releases"/);
+    assert.ok(html.includes(`data-raffle-release-status="ready"`));
+    assert.ok(html.indexOf(`href="/${locale}/raffle/release-open"`) < html.indexOf('href="#announced-releases"'));
+    assert.match(html, /href="#announced-releases".*id="announced-releases"/);
+    assert.doesNotMatch(html, /#raffle-entry/);
     assert.equal((html.match(/<time /g) ?? []).length, 8);
     assert.ok(html.includes('dateTime="2026-10-07T00:00:00Z"'));
     assert.ok(html.includes('Asia/Ho_Chi_Minh (UTC+7)'));
