@@ -1,5 +1,12 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-16 — Storefront error recovery
+
+Unknown addresses and missing records show the Luminal 404 with links to
+Home and Archive. Route and root layout failures offer a retry that fetches
+the page data again. Guest smoke checks HTTP 404, noindex, responsive layout
+and keyboard access to the recovery links.
+
 ## 2026-12-16 — Commission discovery action
 
 The Commission introduction links to the inquiry form when it is available

@@ -1,0 +1,35 @@
+.recovery {
+  box-sizing: border-box;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(1.5rem, 8vw, 8rem);
+  color: #f2f1ee;
+  background: radial-gradient(ellipse at 20% 35%, #17131b, #09090a 65%);
+  font-family: system-ui, sans-serif;
+}
+
+.content { max-width: 36rem; }
+.logo { display: block; margin-bottom: 2rem; }
+.status { margin: 0 0 .7rem; color: #b9e9ff; font: .8rem ui-monospace, monospace; }
+.recovery h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 5rem); line-height: 1.02; letter-spacing: -.055em; font-weight: 450; }
+.description { max-width: 42ch; margin: 1rem 0 0; color: #c8c2c4; line-height: 1.65; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.actions :is(a, button) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border: 1px solid #776d78;
+  border-radius: var(--radius-control, .55rem);
+  font: inherit;
+  font-size: .875rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary, .actions button { background: #f2f1ee; color: #09090a; }
+.secondary { background: #161318; color: #f2f1ee; }
+.actions :is(a, button):hover { border-color: #b9e9ff; }
+.actions :is(a, button):focus-visible { outline: 2px solid #b9e9ff; outline-offset: 3px; }

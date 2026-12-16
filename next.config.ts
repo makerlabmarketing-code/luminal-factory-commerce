@@ -15,6 +15,7 @@ function getSupabaseHostname(): string | undefined {
 const supabaseHostname = getSupabaseHostname();
 
 const nextConfig: NextConfig = {
+  experimental: { globalNotFound: true },
   // Vercel injects a build adapter that is incompatible with standalone output
   // in Next 16.3. Keep standalone artifacts only for self-hosted builds.
   output: process.env.VERCEL ? undefined : "standalone",

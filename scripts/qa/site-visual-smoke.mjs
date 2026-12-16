@@ -267,6 +267,29 @@ try {
       await page.close();
     }
 
+    {
+      const page = await context.newPage();
+      const missingPaths = size.name === "desktop"
+        ? ["/missing-page-qa", "/archive/missing-record-qa"]
+        : ["/missing-page-qa"];
+      for (const path of missingPaths) {
+        const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
+        assert.equal(response?.status(), 404, `${path} must return HTTP 404`);
+        await page.getByRole("heading", { level: 1, name: "Page not found" }).waitFor();
+        assert.match(await page.locator('meta[name="robots"]').first().getAttribute("content"), /noindex/);
+        const main = page.getByRole("main");
+        assert.equal(await main.getByRole("link", { name: "Explore Archive" }).getAttribute("href"), "/en/archive");
+        const home = main.getByRole("link", { name: "Back to Luminal" });
+        assert.equal(await home.getAttribute("href"), "/en");
+        await home.focus();
+        assert.equal(await home.evaluate(link => link === document.activeElement), true);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
+      await capture(page, `not-found-${size.name}`);
+      report.push({ route: "/missing-page-qa", viewport: size.name, httpStatus: 404, missingPaths });
+      await page.close();
+    }
+
     // Shop is guest-readable and must never advertise checkout as already working.
     {
       const { page, info, errors } = await visit(context, "/shop", size);
