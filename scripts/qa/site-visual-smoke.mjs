@@ -276,7 +276,9 @@ try {
         const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
         assert.equal(response?.status(), 404, `${path} must return HTTP 404`);
         await page.getByRole("heading", { level: 1, name: "Page not found" }).waitFor();
-        assert.match(await page.locator('meta[name="robots"]').first().getAttribute("content"), /noindex/);
+        const robots = await page.locator('meta[name="robots"]').evaluateAll(tags =>
+          tags.flatMap(tag => tag.content.toLowerCase().split(/[,\s]+/)));
+        assert.ok(robots.includes("noindex") && !robots.includes("index"), `${path} must emit unambiguous noindex`);
         const main = page.getByRole("main");
         assert.equal(await main.getByRole("link", { name: "Explore Archive" }).getAttribute("href"), "/en/archive");
         const home = main.getByRole("link", { name: "Back to Luminal" });

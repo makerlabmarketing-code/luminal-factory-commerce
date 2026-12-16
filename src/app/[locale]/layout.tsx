@@ -16,7 +16,7 @@ const metadata: Metadata = {
   title: { default: "Luminal Factory — Artisan objects", template: "%s — Luminal Factory" },
   description: "Explore artisan keycaps, sculpted characters and collectible objects by Luminal Factory.",
   openGraph: { type: "website", locale: "en_US", siteName: "Luminal Factory", title: "Luminal Factory — Artisan objects", description: "Artisan keycaps and collectible objects crafted with intention." },
-  robots: { index: process.env.VERCEL_ENV === "production", follow: process.env.VERCEL_ENV === "production" },
+  robots: process.env.VERCEL_ENV === "production" ? undefined : { index: false, follow: false },
 };
 
 export function generateStaticParams() { return publicLocales.map(locale => ({ locale })); }
