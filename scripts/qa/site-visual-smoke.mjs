@@ -292,6 +292,35 @@ try {
       await page.close();
     }
 
+    {
+      const { page, info, errors } = await visit(context, "/support", size);
+      const topics = page.getByRole("navigation", { name: "Support topics" });
+      await capture(page, `support-${size.name}`);
+      for (const [label, id] of [["Object care", "care"], ["Shipping & releases", "shipping"], ["Contact the studio", "contact"]]) {
+        const link = topics.getByRole("link", { name: label, exact: true });
+        assert.equal(await link.getAttribute("href"), `#${id}`);
+        await link.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForURL(`**/support#${id}`);
+        await page.waitForFunction(id => {
+          const target = document.activeElement;
+          if (target?.id !== id) return false;
+          const top = target.getBoundingClientRect().top;
+          return top >= 64 && top < window.innerHeight;
+        }, id, { polling: 100 });
+      }
+      const question = page.getByRole("button", { name: "Gentle handling" });
+      assert.equal(await question.getAttribute("aria-expanded"), "false");
+      await question.focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await question.getAttribute("aria-expanded"), "true");
+      await page.getByText(/Support the body of the object/).waitFor();
+      await page.keyboard.press("Space");
+      assert.equal(await question.getAttribute("aria-expanded"), "false");
+      report.push({ route: "/support", viewport: size.name, topicsChecked: 3, disclosureChecked: true, ...info, pageErrors: errors });
+      await page.close();
+    }
+
     // Shop is guest-readable and must never advertise checkout as already working.
     {
       const { page, info, errors } = await visit(context, "/shop", size);

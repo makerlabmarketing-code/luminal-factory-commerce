@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-17 — Support topics and keyboard checks
+
+Care & Support links to care, shipping and studio contact at the top of the
+page. Each jump moves keyboard focus to its section. Guest visual smoke covers
+these destinations and checks that the care disclosure opens and closes.
+
 ## 2026-12-16 — Storefront error recovery
 
 Unknown addresses and missing records show the Luminal 404 with links to
