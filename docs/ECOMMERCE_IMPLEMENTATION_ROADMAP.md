@@ -1,5 +1,11 @@
 # Ecommerce implementation roadmap
 
+## 2026-12-17 — Public navigation and sitemap review
+
+Home, About and Commission guide visitors to active storefront pages while
+Shop is paused. The sitemap uses the same Shop gate and includes approved
+Archive records. The guest smoke and sitemap tests cover these paths.
+
 ## 2026-12-17 — Support topics and keyboard checks
 
 Care & Support links to care, shipping and studio contact at the top of the
@@ -513,7 +519,7 @@ Every phase uses the same contract fields below.
 - **Next approved slice:** Read-only ERP boundary audit.
 - **Queued task:** Homepage gallery media management through the signed Commerce Admin API; see `specs/integration/homepage-gallery-erp-management-task.md`. This remains `NOT_STARTED` and must not introduce direct ERP database access or Drive runtime URLs.
 
-## Phase 9 — Launch hardening — `NOT_STARTED`
+## Phase 9 — Launch hardening — `IN_PROGRESS`
 
 - **Objective:** Accessibility, performance, security, SEO, analytics, monitoring, backup/recovery, smoke tests.
 - **Scope:** Evidence-driven release hardening.

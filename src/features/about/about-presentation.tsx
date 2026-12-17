@@ -4,6 +4,7 @@ import { getTranslator, getLocale } from "@/lib/i18n/server";
 import Link from "@/lib/i18n/link";
 import type { AboutPresentation as AboutContent } from "./about-content";
 import { StudioStory } from "@/features/studio/studio-editorial";
+import { shopPublicEnabled } from "@/features/shop/shop-public-gate";
 import { getStudioCopy } from "@/features/studio/studio-copy";
 
 type AboutPresentationProps = Readonly<{ content: AboutContent }>;
@@ -12,6 +13,7 @@ export async function AboutPresentation({ content: originalContent }: AboutPrese
   const tr = await getTranslator();
   const content = localizePresentation(originalContent, await getLocale());
   const copy = getStudioCopy(await getLocale());
+  const bridges = content.routeBridges.filter(bridge => bridge.href !== "/shop" || shopPublicEnabled);
   return (
     <>
       <section className="section" aria-labelledby="about-page-title">
@@ -83,7 +85,7 @@ export async function AboutPresentation({ content: originalContent }: AboutPrese
           <h2 id="about-explore-title">{copy.exploreTitle}</h2>
         </div>
         <div className="card-grid">
-          {content.routeBridges.map((bridge) => (
+          {bridges.map((bridge) => (
             <article className="feedback-state" key={bridge.href}>
               <h3>{bridge.label}</h3>
               <p>{bridge.description}</p>

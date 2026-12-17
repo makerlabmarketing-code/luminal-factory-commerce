@@ -228,7 +228,7 @@ export function HomeArchiveBurst({ colorways }: HomeArchiveBurstProps) {
           <Link href="/archive/meowhe-mono">Mono <span aria-hidden="true">↗</span></Link>
         </nav>
         <div className={styles.journeyLinks}>
-          <Link className="text-link" href="/shop">{tr("Browse Shop")}<span aria-hidden="true">↗</span></Link>
+          <Link className="text-link" href="/archive">{tr("Explore Archive")}<span aria-hidden="true">↗</span></Link>
         </div>
       </div>
     </div>

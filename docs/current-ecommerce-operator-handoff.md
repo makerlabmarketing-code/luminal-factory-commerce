@@ -1,5 +1,20 @@
 # Current Ecommerce operator handoff
 
+## 2026-12-17 — Launch hardening checkpoint
+
+The public storefront uses the Shop pause gate for navigation and search
+discovery. The sitemap includes the approved Meowhe Archive records. Guest
+checks cover the public routes and recovery links.
+
+- Public Raffle activation needs a reviewed release record and approved entry,
+  payment, shipping and collection terms.
+- Public customer support needs a confirmed contact channel. Privacy and Terms
+  need approved text and published destinations before the launch sign-off.
+- Mobile Home motion needs frame-timing evidence from a physical iPhone and
+  Android phone.
+- Checkout and ERP integration retain their separate launch approvals. See
+  [the implementation roadmap](ECOMMERCE_IMPLEMENTATION_ROADMAP.md).
+
 ## 2026-10-23 Circus discovery entry
 
 - Shop and Raffle default discovery use a shared tent, spotlight hover/focus curtain preview, short flash, and revealed listing. The featured bubble is the newest published Meowhe artisan keycap by catalog publication order; no public catalog row means no bubble. Shop filtered URLs reveal results immediately; Raffle remains governed by published release records and its default-off state.

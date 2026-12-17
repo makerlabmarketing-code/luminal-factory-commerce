@@ -84,11 +84,26 @@ test('Production metadata and sitemap have an absolute verified origin even with
   const previous = process.env.VERCEL_ENV;
   try {
     process.env.VERCEL_ENV = 'production';
-    const { default: sitemap } = loadModule('src/app/sitemap.ts', { '@/lib/site-url': { publicSiteUrl: 'https://luminalfactory.com' }, '@/lib/i18n/locale': { publicLocales, localeHref } });
+    const mocks = {
+      '@/lib/site-url': { publicSiteUrl: 'https://luminalfactory.com' },
+      '@/lib/i18n/locale': { publicLocales, localeHref },
+      '@/features/shop/shop-public-gate': { shopPublicEnabled: false },
+      '@/features/archive/archive-content': { getCuratedArchiveEntries: () => [
+        { href: '/archive/meowhe-mono', media: { productionApproved: true }, isPlaceholder: false },
+        { href: '/archive/unapproved', media: { productionApproved: false }, isPlaceholder: false },
+        { href: '/archive/object-study', media: { productionApproved: true }, isPlaceholder: true },
+      ] },
+    };
+    const { default: sitemap } = loadModule('src/app/sitemap.ts', mocks);
     const entries = sitemap();
     assert.equal(entries.length, 7);
     assert.ok(entries.every(entry => !entry.url.includes('/vi/')));
     assert.ok(entries.some(entry => entry.url === 'https://luminalfactory.com/en/support'));
+    assert.ok(entries.some(entry => entry.url === 'https://luminalfactory.com/en/archive/meowhe-mono'));
+    assert.ok(entries.every(entry => !/\/shop|unapproved/.test(entry.url)));
+    mocks['@/features/shop/shop-public-gate'] = { shopPublicEnabled: true };
+    const { default: openShopSitemap } = loadModule('src/app/sitemap.ts', mocks);
+    assert.ok(openShopSitemap().some(entry => entry.url === 'https://luminalfactory.com/en/shop'));
     assert.ok(entries.every(entry => entry.url.startsWith('https://luminalfactory.com/') && Object.values(entry.alternates.languages).every(url => url.startsWith('https://luminalfactory.com/'))));
     assert.ok(entries.every(entry => !/account|cart|test|object-study/.test(entry.url)));
     process.env.VERCEL_ENV = 'preview';

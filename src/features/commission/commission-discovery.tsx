@@ -5,6 +5,7 @@ import Link from "@/lib/i18n/link";
 import type { CommissionPresentation } from "./commission-content";
 import { CommissionInquiryForm } from "./commission-inquiry-form";
 import { CommissionExamples } from "@/features/studio/studio-editorial";
+import { shopPublicEnabled } from "@/features/shop/shop-public-gate";
 import { getStudioCopy } from "@/features/studio/studio-copy";
 
 type CommissionDiscoveryProps = Readonly<{
@@ -113,10 +114,12 @@ export async function CommissionDiscovery({ content: originalContent, inquiryEna
         <div className="contact-panel">
           <p className="eyebrow">{tr("Explore further")}</p>
           <h2 id="commission-next-title">{tr("Xem thêm ngôn ngữ object của Luminal.")}</h2>
-          <p>{tr("Archive lưu các object study theo hướng editorial, còn Shop trình bày các object discovery trực tiếp. Inquiry vẫn là một luồng review riêng.")}</p>
+          <p>{shopPublicEnabled
+            ? tr("Archive lưu các object study theo hướng editorial, còn Shop trình bày các object discovery trực tiếp. Inquiry vẫn là một luồng review riêng.")
+            : tr("Explore the character through three colorways from our studio archive.")}</p>
           <div className="actions">
             <Link className="button-link" href="/archive">{tr("Xem Archive")}</Link>
-            <Link className="button-link button-secondary" href="/shop">{tr("Xem Shop")}</Link>
+            {shopPublicEnabled && <Link className="button-link button-secondary" href="/shop">{tr("Xem Shop")}</Link>}
           </div>
         </div>
       </section>

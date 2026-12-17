@@ -94,6 +94,7 @@ try {
       const { page, info, errors } = await visit(context, "", size);
       await capture(page, `home-hero-${size.name}`);
       const gallery = await verifyHomeGallery(page);
+      assert.equal(await page.getByRole("main").locator('a[href$="/shop"]').count(), 0, "Home must not promote the paused Shop");
       const galleryAccessibility = gallery.galleryChecked
         ? await inspectAccessibility(page, "[data-home-photo-handoff]")
         : undefined;
@@ -248,6 +249,7 @@ try {
     {
       const { page, info, errors } = await visit(context, "/commission", size);
       const commission = page.getByRole("main");
+      assert.equal(await commission.locator('a[href$="/shop"]').count(), 0, "Commission must not promote the paused Shop");
       const inquiryEnabled = await commission.locator("#commission-name").count() === 1;
       const targetId = inquiryEnabled ? "commission-inquiry-title" : "commission-examples-title";
       const label = inquiryEnabled ? "Start an inquiry" : "View project examples";

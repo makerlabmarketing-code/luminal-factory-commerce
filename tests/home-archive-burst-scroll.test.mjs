@@ -237,7 +237,8 @@ test("POP uses CSS-only particles, honors reduced motion, and keeps direct color
   assert.match(source, /Array\.from\(\{ length: 8 \}/);
   assert.match(source, /archive\/meowhe-lolipop/);
   assert.doesNotMatch(source, /StageInvitation/);
-  assert.match(source, /Browse Shop/);
+  assert.match(source, /href="\/archive"[^>]*>\{tr\("Explore Archive"\)\}/);
+  assert.doesNotMatch(source, /href="\/shop"/);
   assert.match(css, /bubble-pop-collapse/);
   assert.match(css, /bubble-pop-spark/);
   assert.match(css, /bubble-pop-reform/);
