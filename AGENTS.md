@@ -27,6 +27,17 @@ ERP-only concerns include:
 - raffle winner administration
 - internal commission operations
 
+## Continuing the ERP and Commerce roadmap
+
+Start with the active item in [Điều phối](https://docs.google.com/spreadsheets/d/1R9HKuFyYe4xrYbvVD-6abV1Br-_c6Jia6G9O0geKCxY/edit#gid=847920559). Read its decision, dependencies and acceptance criteria, then check the [Commerce implementation roadmap](docs/ECOMMERCE_IMPLEMENTATION_ROADMAP.md) for repository history.
+
+| Question | Where to verify |
+| --- | --- |
+| Which validations cover the change? | Use the validation commands below and the jobs in [Commerce CI](.github/workflows/ci.yml). For storefront interactions, use [visual smoke](.github/workflows/commerce-visual-smoke.yml). |
+| Is Shop open to visitors? | Inspect the [public Shop gate](src/features/shop/shop-public-gate.ts) at the deployed commit and the [raffle-first acceptance checks](docs/qa/shop-paused-raffle-first.md). For environment-controlled features, [.env.example](.env.example) documents configuration names. Verify effective settings in the target environment without copying secret values. |
+| Which database change is deployed? | Locate the version in [Commerce migrations](supabase/migrations), then match it to the target database’s applied migration history and the item’s verification evidence. |
+| What reached production? | Follow the [delivery guide](.agents/skills/luminal-commerce/references/pr-delivery.md). Match the commit on `master` to its CI run and Vercel production deployment. Record the tested route, role and outcome in the sheet. |
+
 ## Governing Project Skill
 
 Repository-specific project guidance lives in:
