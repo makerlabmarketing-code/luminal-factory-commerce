@@ -25,7 +25,17 @@ on:
       - "src/components/layout/**"
       - "src/features/home/**"
       - "src/content/homepage.ts"
+      - "src/content/homepage-media.ts"
       - "src/lib/i18n/copy.json"
+      - "src/lib/i18n/locale.ts"
+      - "src/proxy.ts"
+      - "src/app/*/about/**"
+      - "src/features/about/**"
+      - "src/app/*/not-found.tsx"
+      - "src/app/*/error.tsx"
+      - "src/app/global-error.tsx"
+      - "src/components/ui/**"
+      - "src/components/motion/**"
   workflow_dispatch:
 
 permissions:

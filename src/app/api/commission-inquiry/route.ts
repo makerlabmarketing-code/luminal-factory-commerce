@@ -37,6 +37,16 @@ function buildMessage(input: ReturnType<typeof commissionInquirySchema.parse>) {
   ].join("\n");
 }
 
+const COMMISSION_INQUIRY_MAX_BYTES = 16 * 1024;
+
+function readRequestOrigin(url: string): string | null {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   const config = getTransportConfig();
   if (!config) {
@@ -48,9 +58,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, code: "invalid_input" }, { status: 415 });
   }
 
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite !== null && fetchSite !== "same-origin") {
+    return NextResponse.json({ ok: false, code: "invalid_input" }, { status: 403 });
+  }
+
+  const origin = request.headers.get("origin");
+  const requestOrigin = readRequestOrigin(request.url);
+  if (origin !== null && (!requestOrigin || origin !== requestOrigin)) {
+    return NextResponse.json({ ok: false, code: "invalid_input" }, { status: 403 });
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    const rawBody = await request.arrayBuffer();
+    if (rawBody.byteLength === 0 || rawBody.byteLength > COMMISSION_INQUIRY_MAX_BYTES) {
+      return NextResponse.json({ ok: false, code: "invalid_input" }, { status: 400 });
+    }
+    body = JSON.parse(new TextDecoder().decode(rawBody));
   } catch {
     return NextResponse.json({ ok: false, code: "invalid_input" }, { status: 400 });
   }

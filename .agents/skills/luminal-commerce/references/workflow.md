@@ -195,6 +195,23 @@ Do not install another library that duplicates these responsibilities without ex
 
 Animation technology choice is owned by `ui-rules.md`. Supabase responsibility is owned by `supabase-contract.md`. Validation and form-library responsibility is owned by `coding-style.md`.
 
+## Agent and Model Selection
+
+Select the lowest-cost model tier that can complete the task accurately within repository gates. Model choice never weakens `AGENTS.md` authority, validation commands, or live-action approval gates.
+
+### Tier Routing
+
+- **Fast / Lightweight tier** (single-pass edits, formatting, copy lookups, test-log triage, read-only file inventories): use for bounded changes with deterministic verification (`lint`, `typecheck`, targeted tests).
+- **Standard coding tier** (feature slices, UI/motion refinements, component refactors, fixture updates, PR/commit review): default for normal roadmap tasks once the spec or script is approved.
+- **Deep reasoning / Audit tier** (architecture boundaries, Supabase schema/RLS/RPC contracts, HMAC/Auth/payment trust boundaries, multi-file spec convergence, cross-repo drift audits): reserve for ambiguous or high-blast-radius changes.
+
+### Session Discipline and Escalation Guardrails
+
+- Start a fresh session or compact context when switching roadmap slices, after a completed delivery batch, or when context becomes noisy with superseded diffs.
+- Read only the smallest relevant skill reference set (per `luminal-commerce/SKILL.md`); do not bulk-load unrelated specs or docs.
+- **No automatic paid escalation:** Do not enable paid API upgrades, higher-cost billing tiers, new SaaS seats, or paid Supabase branches to unblock routine work; escalate to the owner when a decision introduces recurring cost.
+- **Equal verification bar:** Regardless of model tier, report only commands actually run, distinguish fixture/smoke checks from physical-device or authenticated acceptance, and never skip `npm run check` before delivery.
+
 ## Validation
 
 After code changes, use the repository's actual package scripts.

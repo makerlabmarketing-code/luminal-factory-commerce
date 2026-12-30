@@ -233,7 +233,7 @@ test("scroll retraction cancels in-flight POP timers so hidden bubbles do not re
 test("POP uses CSS-only particles, honors reduced motion, and keeps direct colorway links", () => {
   const source = readFileSync("src/features/home/home-archive-burst.tsx", "utf8");
   const css = readFileSync("src/features/home/home-archive-burst.module.css", "utf8");
-  assert.match(source, /aria-label=\{`Làm vỡ bong bóng/);
+  assert.match(source, /aria-label=\{tr\("Pop the \{colorway\} bubble"\)/);
   assert.match(source, /Array\.from\(\{ length: 8 \}/);
   assert.match(source, /archive\/meowhe-lolipop/);
   assert.doesNotMatch(source, /StageInvitation/);

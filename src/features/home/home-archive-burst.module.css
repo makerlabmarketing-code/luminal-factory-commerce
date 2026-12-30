@@ -37,7 +37,7 @@
   cursor: pointer;
   text-align: inherit;
 }
-.bubble1 { left: 47%; top: 3%; }
+.bubble1 { left: 46%; top: 1%; }
 .bubble2 { left: 79%; top: 7%; }
 /* Keep Mono with the colorway composition, clear of Meowhe and the viewport edge.
    Bottom clearance includes the label and the nested floating animation. */
@@ -151,7 +151,7 @@
 .copy {
   position: absolute;
   left: 56%;
-  top: 32%;
+  top: 40%;
   width: 40%;
   z-index: 3;
   max-width: 34rem;
