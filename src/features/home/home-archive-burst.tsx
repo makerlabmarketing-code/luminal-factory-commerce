@@ -203,8 +203,8 @@ export function HomeArchiveBurst({ colorways }: HomeArchiveBurstProps) {
             className={`${styles.bubble} ${styles[`bubble${index + 1}`]}`}
             key={colorway.id}
             ref={(node) => { bubbleRefs.current[index] = node; }}
-            aria-label={`Làm vỡ bong bóng ${colorway.colorway}`}
-            title={`Chạm để làm vỡ bong bóng ${colorway.colorway}`}
+            aria-label={tr("Pop the {colorway} bubble").replace("{colorway}", colorway.colorway)}
+            title={tr("Tap to pop the {colorway} bubble").replace("{colorway}", colorway.colorway)}
           >
             <span className={styles.floatBody}>
               <span className={styles.imageShell}>

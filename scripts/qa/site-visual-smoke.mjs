@@ -331,6 +331,8 @@ try {
       assert.equal(await page.locator(".shop-route-card").count(), 0, "A paused Shop must not render product cards");
       assert.equal(await page.locator('a[href$="/raffle"]').count() > 0, true, "Shop pause screen must link to Raffle");
       assert.equal(await page.locator('nav a[href$="/shop"]').count(), 0, "Shop must not appear in public navigation");
+      const shopRobots = await page.locator('meta[name="robots"]').getAttribute("content");
+      assert.match(shopRobots ?? "", /noindex/i, "Paused Shop must declare noindex");
       const featured = page.locator(".shop-route-section--featured");
       if (await featured.count() === 1 && await featured.locator(".shop-route-image img").count() > 0) {
         // Real approved catalog image must decode without a manual scroll or a fixture fallback.

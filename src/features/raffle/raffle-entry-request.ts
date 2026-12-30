@@ -212,6 +212,14 @@ async function consumeLimit(
   }
 }
 
+function readRequestOrigin(url: string): string | null {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 export async function handleRaffleEntryRequest(
   request: Request,
   dependencies: RaffleEntryDependencies,
@@ -225,10 +233,13 @@ export async function handleRaffleEntryRequest(
 
   const contentType = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() ?? "";
   const origin = request.headers.get("origin");
+  const requestOrigin = readRequestOrigin(request.url);
   const fetchSite = request.headers.get("sec-fetch-site");
   if (
     contentType !== "application/json" ||
     !origin ||
+    !requestOrigin ||
+    origin !== requestOrigin ||
     !dependencies.environment.allowedOrigins.has(origin) ||
     request.headers.get(RAFFLE_ENTRY_REQUEST_HEADER) !== RAFFLE_ENTRY_REQUEST_HEADER_VALUE ||
     (fetchSite !== null && fetchSite !== "same-origin")

@@ -1,18 +1,13 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
-import { z } from "zod";
+import { getVerifiedCustomerIdentity } from "@/features/auth/verified-customer-identity";
 import type { CustomerCartIdentityResolver } from "@/features/cart/customer-cart-identity";
 import type { Database } from "@/lib/supabase/database.types";
 
 type AuthCookieStore = Readonly<{
   getAll(): Array<Readonly<{ name: string; value: string }>>;
 }>;
-
-const verifiedIdentitySchema = z.object({
-  authUserId: z.string().uuid(),
-  email: z.string().email().max(254).transform((value) => value.trim().toLowerCase()),
-}).strict();
 
 function isEnabled(value: string | undefined): boolean {
   return value?.trim().toLowerCase() === "true";
@@ -51,12 +46,9 @@ export function createServerCustomerCartIdentityResolver(
           : { state: "identity_unavailable" } as const;
       }
       if (!data.user) return { state: "identity_unavailable" };
-      const parsed = verifiedIdentitySchema.safeParse({
-        authUserId: data.user.id,
-        email: data.user.email,
-      });
-      return parsed.success
-        ? { state: "verified_customer", identity: parsed.data }
+      const identity = getVerifiedCustomerIdentity(data.user);
+      return identity
+        ? { state: "verified_customer", identity }
         : { state: "identity_unavailable" };
     },
   };

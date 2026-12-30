@@ -24,12 +24,12 @@ export async function generateMetadata({ params }: ArchiveDetailPageProps): Prom
   const entry = getArchiveEntryBySlug(slug);
 
   if (!entry || !entry.media.productionApproved) {
-    return { title: tr("Archive record not found | Luminal Factory") };
+    return { title: tr("Archive record not found") };
   }
 
   return {
     alternates: languageAlternates(`/archive/${entry.slug}`, locale),
-    title: `${entry.title} | Archive | Luminal Factory`,
+    title: `${entry.title} | Archive`,
     description: [tr(entry.description), tr(entry.collection), entry.year].filter(Boolean).join(" · "),
   };
 }

@@ -19,7 +19,7 @@ Các file dành cho từng công cụ trỏ về những nguồn đó.
 
 Nếu công cụ không tự nhận diện, mở [quy trình review UI](../../.agents/skills/luminal-frontend-structure/SKILL.md)
 hoặc [quy trình MotionSites](../../.agents/skills/motionsites-web-builder/SKILL.md)
-trực tiếp từ repo. Cả ba dùng các lệnh QA bên dưới, độc lập với plugin của từng công cụ.
+trực tiếp từ repo. Cả ba dùng các lệnh QA bên dưới, độc lập với plugin của từng công cụ. Xem thêm quy ước chọn model và giới hạn phiên tại [Agent and Model Selection](../../.agents/skills/luminal-commerce/references/workflow.md#agent-and-model-selection).
 
 ## Công cụ kiểm tra
 

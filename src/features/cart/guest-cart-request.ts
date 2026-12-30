@@ -252,6 +252,14 @@ async function consumeRateLimit(
   return null;
 }
 
+function readRequestOrigin(url: string): string | null {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 export async function handleGuestCartRequest(
   request: Request,
   dependencies: GuestCartRequestDependencies,
@@ -264,10 +272,13 @@ export async function handleGuestCartRequest(
 
   const contentType = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase() ?? "";
   const origin = request.headers.get("origin");
+  const requestOrigin = readRequestOrigin(request.url);
   const fetchSite = request.headers.get("sec-fetch-site");
   if (
     contentType !== "application/json" ||
     !origin ||
+    !requestOrigin ||
+    origin !== requestOrigin ||
     !dependencies.environment.allowedOrigins.has(origin) ||
     request.headers.get(GUEST_CART_REQUEST_HEADER) !== GUEST_CART_REQUEST_HEADER_VALUE ||
     (fetchSite !== null && fetchSite !== "same-origin")
